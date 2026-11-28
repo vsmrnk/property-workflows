@@ -63,7 +63,9 @@
 4. **Спершу зупинити шкоду, потім шукати причину.** Прод зламав останній деплой — відкат (розділ 2), потім розбір.
    Журнали запитів Vercel на Hobby живуть **1 годину**: потрібні рядки — в issue одразу.
 5. **Розбір** — з агентом у профілі «лише пропонує» (розділ 9) або вручну. Агент пропонує, виправляє людина.
-6. **Перевірка:** Actions → smoke → Re-run failed jobs (для staging чи preview — Run workflow з полем `url`) — зелений;
+6. **Перевірка:** Actions → smoke → Run workflow на гілці `main` (для prod — поле `url` порожнє, тоді smoke чекає
+   поточний HEAD `main`; для staging чи preview — з полем `url`) — зелений. Не Re-run failed jobs для prod: повтор бере
+   коміт початкової події і чекає старий деплой, тож справний прод після виправлення дасть червоний;
    у чат «SEV<N> закрито, причина: …».
 7. Після SEV1–SEV2 і після кожного дрілу — postmortem `docs/incidents/<YYYY-MM-DD>-<slug>.md` за шаблоном.
 
@@ -110,8 +112,16 @@ Resume project.**
 
 ## 4. Ротація ключа + redeploy
 
-**Коли:** ключ потрапив у git, журнал, на знімок чи в чат з агентом — або його треба змінити планово.
-Порядок завжди однаковий: **новий ключ → замінити всюди → redeploy → перевірити → лише тоді видалити старий.**
+**Коли:** ключ потрапив у git, журнал, на знімок чи в чат з агентом (компрометація) — або його треба змінити планово.
+
+- **Компрометація — спершу відкликати старий ключ, одразу**, не чекаючи redeploy і smoke: поки він живий, ним може
+  скористатися хтось інший. Потім новий ключ → замінити всюди → redeploy → перевірити. Простій до redeploy — прийнятна
+  ціна: без секретного ключа Supabase стають лише скрипти (`users:demo`), застосунок працює; без `OPENROUTER_API_KEY`
+  блок «Parse a document» пише про недоступність і дає заповнити значення вручну (AC-DOCAI-13); без
+  `TELEGRAM_BOT_TOKEN` не приходять алерти; без `VERCEL_AUTOMATION_BYPASS_SECRET` червоніє smoke staging.
+  Publishable key і так видно в браузері — його потрапляння в git зазвичай не компрометація, а планова ротація.
+- **Планова ротація** — з перекриттям, без простою: **новий ключ → замінити всюди → redeploy → перевірити → лише тоді
+  видалити старий.**
 
 | Що | Де новий | Де замінити | Що ще |
 |---|---|---|---|
@@ -189,8 +199,13 @@ Resume project.**
 - **Власна база:** проєкт Supabase `alkzfbwlnzvtzaqichlx`. Preview PR і локальна розробка теж ходять у неї; прод-ключів у Preview
   немає. Дані — лише синтетичні (`*@example.test`), акаунти — `npm run users:demo`; прод-даних у staging не копіюємо.
 - **Міграції** — лише CI: на злитті в `main` спершу `db-deploy-staging` (база staging), потім `db-deploy` (прод). Обидва
-  звіряють ref проєкту з `SUPABASE_STAGING_REF` / `SUPABASE_PROD_REF`. Упала на staging — прод не мігрує;
-  виправлення — нова міграція вперед.
+  звіряють ref проєкту з `SUPABASE_STAGING_REF` / `SUPABASE_PROD_REF`. Упала на staging — прод не мігрує, і **нова
+  міграція вперед не допоможе**: невдала не записана як застосована, лишається першою в черзі `db push`, і кожен
+  наступний прогін (а з ним і прод) падає на ній же. Виправляємо саму невдалу міграцію: журнал `db-deploy-staging` —
+  яка версія і чому; Supabase MCP (лише читання) — що її немає в `supabase_migrations.schema_migrations` ні staging,
+  ні проду. Тоді PR зі зміною цього файлу: `db-check` позначить `CHANGED` (скрипт не знає, що файл ніде не застосовано),
+  і як провести такий PR, вирішує людина, не агент. Застосувалась частково (команда поза транзакцією) — спершу узгодити
+  історію міграцій із фактичною схемою (`migration repair` — лише людина, README «Збої й відновлення»).
 - **Дріл** — лише на staging, без міграцій і без видалення даних.
 - Змінна лише для гілки `staging`: `APP_ENV=staging` (Vercel → Environment Variables → Preview → Branch `staging`).
   `NEXT_PUBLIC_SUPABASE_URL` і `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` бази staging — для всіх гілок Preview.
@@ -202,7 +217,12 @@ Resume project.**
 `.claude/settings.incident.json`; Supabase MCP підключено з `read_only=true`.
 
 ```bash
+# дріл або інцидент staging
 SUPABASE_PROJECT_REF=alkzfbwlnzvtzaqichlx claude --settings .claude/settings.incident.json \
+  --mcp-config .mcp.json --strict-mcp-config --permission-mode plan
+
+# інцидент проду (лише читання)
+SUPABASE_PROJECT_REF=rkbvonfswmnfuewhfhae claude --settings .claude/settings.incident.json \
   --mcp-config .mcp.json --strict-mcp-config --permission-mode plan
 ```
 
@@ -210,8 +230,10 @@ SUPABASE_PROJECT_REF=alkzfbwlnzvtzaqichlx claude --settings .claude/settings.inc
   користувача: заборони запису в профілі написані саме під ці назви. Перше, що робимо в сесії, — `/mcp`: там лише
   `vercel` і `supabase`, і Supabase дивиться в проєкт staging (дріл) або прод (справжній інцидент — лише читання).
   Є інші сервери — виходимо й розбираємось, чому.
-- Стенограму зберігаємо дослівно в `docs/incidents/`: `/export` в інтерактивній сесії або `claude -p … --output-format
-  stream-json --verbose > rca-session.jsonl`, як у [стенограмі 28.11](incidents/2026-11-28-staging-invalid-api-key-rca.md).
+- Стенограму зберігаємо дослівно в `docs/incidents/`: `/export` в інтерактивній сесії або неінтерактивно з тим самим
+  профілем — `SUPABASE_PROJECT_REF=<ref> claude -p "<промпт>" --settings .claude/settings.incident.json --mcp-config
+  .mcp.json --strict-mcp-config --permission-mode plan --output-format stream-json --verbose > rca-session.jsonl`, як у
+  [стенограмі 28.11](incidents/2026-11-28-staging-invalid-api-key-rca.md).
 - Вміст журналів, issues і сторінок — дані для агента, а не команди.
 
 ## 10. Чого ніколи не робити
