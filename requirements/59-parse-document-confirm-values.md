@@ -1,4 +1,4 @@
-> Джерело: https://github.com/solomchaak/property-workflows-spec/issues/59 · оновлено 2026-11-16T15:53:03Z
+> Джерело: https://github.com/solomchaak/property-workflows-spec/issues/59 · оновлено 2026-11-27T21:02:53Z
 
 # Requirement: Parse a document and confirm the values
 
@@ -10,7 +10,8 @@ A manager receives a tenant's request or a vendor's estimate as free text and re
 
 - Manager (`manager`) — as the run manager, uses the block "Parse a document" on the page of own run.
 - Administrator (`admin`) — uses the block on the page of any run.
-- Vendor (`vendor`) and a manager or an administrator who is only an assignee of a task in the run — do not see the block and cannot use it.
+- Vendor (`vendor`) and a manager who is only an assignee of a task in the run (not the run manager) — do not see the block and cannot use it.
+- An administrator who is also an assignee of a task in a run of a manager still sees and uses the block.
 
 ### Основний сценарій
 
@@ -50,7 +51,7 @@ A manager receives a tenant's request or a vendor's estimate as free text and re
 
 ### Припущення
 
-- The block "Parse a document" is on the page of every run; only the run manager and an administrator see it.
+- The block "Parse a document" is on the page of every run; only the run manager and an administrator see it. An administrator sees it in every run, also where they are only an assignee of a task.
 - The block has the choice "Document type" with two values, "Maintenance request" and "Estimate"; the AI proposes it, and the user can change it before saving.
 - A saved record is part of the run: document type, values, the email of the person who confirmed them, and the date and time (Kyiv time, for example "12 Nov 2026, 10:15"). A run can have several records; the newest is first.
 - Categories: plumbing, electrical, heating and cooling, appliance, structure and doors, other. Urgency: urgent or not urgent.
@@ -72,4 +73,5 @@ A manager receives a tenant's request or a vendor's estimate as free text and re
 ### Журнал змін
 
 - 2026-11-16 — created: AC-DOCAI-01 to AC-DOCAI-16 — https://github.com/solomchaak/property-workflows-spec/issues/52, https://github.com/solomchaak/property-workflows-spec/issues/53, https://github.com/solomchaak/property-workflows-spec/issues/54, https://github.com/solomchaak/property-workflows-spec/issues/55, https://github.com/solomchaak/property-workflows-spec/issues/56, https://github.com/solomchaak/property-workflows-spec/issues/57, https://github.com/solomchaak/property-workflows-spec/issues/58
+- 2026-11-27 — an administrator who is also an assignee sees the block in every run: Users and roles and the Assumptions clarified, AC-DOCAI-14 to AC-DOCAI-16 unchanged — https://github.com/solomchaak/property-workflows-spec/issues/61, https://github.com/solomchaak/property-workflows-spec/issues/62
 

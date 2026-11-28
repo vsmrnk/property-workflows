@@ -1,4 +1,4 @@
-> Джерело: https://github.com/solomchaak/property-workflows-spec/issues/1 · оновлено 2026-10-30T07:15:08Z
+> Джерело: https://github.com/solomchaak/property-workflows-spec/issues/1 · оновлено 2026-11-28T14:01:12Z
 
 # Product
 
@@ -7,7 +7,7 @@
 Problem: a residential property management agency runs its repeatable processes (repairs, move-ins, invoicing) in a general-purpose process tool. It does not scale to the agency's volumes, and it lacks what property management specifically needs.
 Who it is for: the administrator and the property managers of one agency.
 The first slice solved only part of this problem: a repeatable process is started from a ready-made template, and the progress of every run is visible.
-The second slice (WS7) lets the administrator manage templates in the application: edit a template (changes are kept automatically), save it as a numbered version, and see which version every run follows. All pages follow one design system. The third slice (WS8) adds the vendor: an outside contractor who sees and works only on the tasks assigned to them. Later slices add run variables and conditions, AI document parsing, and a status page for the person who submitted a request.
+The second slice (WS7) lets the administrator manage templates in the application: edit a template (changes are kept automatically), save it as a numbered version, and see which version every run follows. All pages follow one design system. The third slice (WS8) adds the vendor: an outside contractor who sees and works only on the tasks assigned to them. The fourth slice (WS10) adds AI document parsing: a manager or an administrator pastes the text of a request or an estimate on the page of a run, the AI proposes the values, and a person confirms them before they are saved. In WS11 the product is made ready to run (service levels, incidents, release acceptance); there is no new function.
 Success signs of the first slice:
 - a manager launches a template for a specific case, and the run contains all tasks of the template, each with exactly one assignee;
 - for every run you can see how many tasks out of how many are done, and which ones are done and which are not;
@@ -22,6 +22,11 @@ Success signs of the third slice:
 - a manager assigns a vendor to a task when launching a template, and the vendor marks that task as done;
 - a vendor sees only the runs where a task is assigned to them, and in those runs only their own tasks;
 - a vendor cannot see or change anything else, whether through the pages or by sending the request directly.
+Success signs of the fourth slice:
+- a manager pastes the text of a tenant's request, the AI proposes the phone, description, category and urgency, and the manager checks them before anything is saved;
+- an estimate gives its line items and total, with a warning when the items do not add up to the stated total;
+- a text that is not a request or an estimate is refused, and an instruction hidden inside a text is ignored;
+- when the AI assistant is not available, the manager fills the values in by hand.
 
 ### Користувачі й ролі
 
@@ -51,6 +56,7 @@ A user is always created together with exactly one role, chosen by the administr
 | Assign a task's assignee at launch | only in the run they create | only in the run they create | —, because a vendor does not launch templates |
 | See runs | only runs where they are the run manager or the assignee of at least one task | all | only runs where they are the assignee of at least one task, and in those runs only their own tasks |
 | Mark a task as done | only tasks where they are the assignee, and all tasks of their own runs | all tasks in all runs | only tasks where they are the assignee |
+| Parse a document and save the confirmed values | yes, only in runs where they are the run manager | yes, in all runs | —, because a vendor works only with their own tasks |
 
 A visitor who is not signed in sees only the sign-in page, because the application is internal and shows nothing without signing in.
 
@@ -87,6 +93,9 @@ Decisions about roles:
 | Editor | The pages where the administrator edits a template and saves it as a new version | builder, designer |
 | Design system | The single set of looks and behaviours (statuses, colours, messages, page layout) that every page of the application follows | theme, skin, style guide |
 | Vendor | A user with the role `vendor`: an outside contractor who sees only the runs where a task is assigned to them and, in those runs, only their own tasks | contractor, supplier, subcontractor |
+| Document | The text of a tenant's request or of a vendor's estimate that a user pastes, or uploads as a plain text file, into the block "Parse a document" | file, attachment, email |
+| Proposed value | A value that the AI offers from a document and that nobody has confirmed yet; it is saved only after a person confirms it | result, answer |
+| Saved record | The document type and the values that a person confirmed, kept with the run | parsed data, ticket data |
 
 ### Roadmap зрізів
 
@@ -94,10 +103,10 @@ Decisions about roles:
 |---|---|---|---|
 | WS6 | a manager launches a template for a case and sees progress; an assignee marks their tasks as done | "Requirement: Launch a template for a case", "Requirement: Complete tasks and track run progress" | done |
 | WS7 | an administrator edits a template (changes are kept automatically) and saves it as a numbered version; a run keeps the version it was launched from; managers never see unpublished changes; all pages share one design system | "Requirement: Use one design system across the application", "Requirement: Edit a template with version control" | done |
-| WS8 | a manager assigns a vendor to a task when launching a template; the vendor sees and works only on the tasks assigned to them; each role's access is enforced in the database | "Requirement: Assign a vendor and let the vendor work on their own tasks" | WS9 — конвеєр |
-| WS9 | a task or a field in a run appears or is hidden depending on answers (run variables and conditions); a changed answer resets the steps that depend on it | — | planned |
-| WS10 | an administrator adds an "AI document parsing" step to a template; in a run the AI proposes values from a document, and the user confirms or corrects them before they are saved | — | planned |
-| WS11 | the person who submitted a request sees its status on a page opened by a link, without an account; optionally the request is submitted through a public form | — | planned |
+| WS8 | a manager assigns a vendor to a task when launching a template; the vendor sees and works only on the tasks assigned to them; each role's access is enforced in the database (built in WS9) | "Requirement: Assign a vendor and let the vendor work on their own tasks" | done |
+| WS9 | optional, built by one developer: a task in a run appears or is hidden depending on the answer to a question; a changed answer returns the dependent task to "to do" | "Requirement: Show a task only for a certain answer" | optional |
+| WS10 | a run manager or an administrator pastes the text of a request or an estimate (or uploads a plain text file) on the page of a run; the AI proposes the values, and the user confirms or corrects them before they are saved with the run | "Requirement: Parse a document and confirm the values" | in progress |
+| WS11 | no new function: the product is made ready to run: service levels, what counts as an incident, release acceptance on a separate staging, a plan for the demo day | "Operational requirements" | in progress |
 
 ### Що поза scope
 
@@ -111,6 +120,8 @@ Decisions about roles:
 - Tenant account or portal: the tenant has no account. Until WS11 their case is entered by a manager; from WS11 they only see a status page opened by a link.
 - User and role management screens: users and roles are prepared outside the application (for example as initial data).
 - Retiring a template, opening an older version of a template to read it, comparing two versions and restoring an older version: not planned in the current Roadmap.
+- A public status page for the person who submitted a request and an external form: not planned.
+- A step in a template that runs the AI, and documents other than pasted text or a plain text file (PDF, photos, scans, Word, Excel): not planned.
 
 ### Вигляд і тон
 
@@ -134,7 +145,7 @@ What does not fit: bright gradients, decorative animation, small grey text, icon
 
 ### Як доводимо
 
-How each criterion of slices 1 and 2 is proved. "e2e" means a browser test that goes through the screen; "база" means a test of the data rule without a screen; "unit" means a test of a calculation. Nothing is proved "вручну": every criterion can be automated.
+How each criterion of slices 1 to 4 is proved. "e2e" means a browser test that goes through the screen; "база" means a test of the data rule without a screen; "unit" means a test of a calculation. Nothing is proved "вручну": every criterion can be automated.
 
 | AC ID | Як доводимо | Чому |
 |---|---|---|
@@ -205,4 +216,44 @@ How each criterion of slices 1 and 2 is proved. "e2e" means a browser test that 
 | AC-EDITOR-27 | база | the migration of old runs is a data check |
 | AC-EDITOR-28 | e2e | moving a task is a screen action; the new version is seen |
 | AC-EDITOR-29 | база | a direct request has no screen: a test of the data rule |
+| AC-VENDOR-01 | e2e | the vendor assigned at launch is seen next to the tasks |
+| AC-VENDOR-02 | e2e | the assignee picker with emails only is on the screen |
+| AC-VENDOR-03 | база + e2e | which runs a vendor sees is a data rule; the list is on the screen |
+| AC-VENDOR-04 | база + e2e | which tasks a vendor sees is a data rule; the page of the run shows them |
+| AC-VENDOR-05 | e2e | the vendor marks a task and "Your tasks: 1 of 2 done" is seen |
+| AC-VENDOR-06 | база + e2e | the message "Run not found" is seen; the tasks are not read from the data |
+| AC-VENDOR-07 | база | a direct request has no screen: a test of the data rule |
+| AC-VENDOR-08 | e2e | the refusal and the link are seen on the page |
+| AC-VENDOR-09 | база | a direct launch has no screen: a test that no run is created |
+| AC-VENDOR-10 | e2e | the empty list message is seen |
+| AC-VENDOR-11 | e2e | the title and the record "Your tasks" are on the page of the run |
+| AC-VENDOR-12 | e2e | the row of the list shows the case name, the status and the record, without the template name |
+| AC-VENDOR-13 | e2e | the landing page and the navigation are seen after signing in |
+| AC-VENDOR-14 | e2e | the refusal and the link are seen on each closed page |
+| AC-VENDOR-15 | база | a direct request has no screen: a test of the data rule |
+| AC-VENDOR-16 | e2e | the vendor marks the optional task of a completed run and the record is seen |
+| AC-VENDOR-17 | база | a direct read has no screen: a test of the data rule |
+| AC-VENDOR-18 | база | a direct read has no screen: a test of the data rule |
+| AC-TASK-19 | e2e | the optional task of a completed run is marked on the screen |
+| AC-LOGIC-01 | e2e | the page of the run shows the field and the tasks that apply |
+| AC-LOGIC-02 | e2e | the answer makes the task appear on the screen |
+| AC-LOGIC-03 | e2e + unit | the completion of the run is seen; the rule "required tasks that are shown" is a calculation |
+| AC-LOGIC-04 | e2e | the task returns to "to do" on the screen after the answer is changed |
+| AC-LOGIC-05 | база + e2e | the message is seen; "who may change an answer" is also checked on the action itself |
+| AC-DOCAI-01 | e2e | the block shows the proposed values of a request on the page of the run (a fake AI gives the answer) |
+| AC-DOCAI-02 | e2e | the block shows the line items and the total of an estimate |
+| AC-DOCAI-03 | e2e | the processing note and the disabled button are on the screen |
+| AC-DOCAI-04 | e2e + база | the saved record is on the page of the run; it is also in the data |
+| AC-DOCAI-05 | e2e | discarding empties the block and no record appears |
+| AC-DOCAI-06 | e2e | the empty phone and "not found" are on the screen |
+| AC-DOCAI-07 | e2e | the note about two problems is on the screen |
+| AC-DOCAI-08 | e2e | the warning about the total is on the screen |
+| AC-DOCAI-09 | e2e | the refusal message is on the screen |
+| AC-DOCAI-10 | e2e | the ignored instruction does not change the values; the note is on the screen |
+| AC-DOCAI-11 | e2e | the message for an empty text is on the screen |
+| AC-DOCAI-12 | e2e | the message for a wrong file type is on the screen |
+| AC-DOCAI-13 | e2e | the unavailable message and the editable fields are on the screen |
+| AC-DOCAI-14 | e2e | the vendor does not see the block |
+| AC-DOCAI-15 | e2e | a manager who is not the run manager does not see the block |
+| AC-DOCAI-16 | база | a direct request has no screen: a test of the data rule |
 
