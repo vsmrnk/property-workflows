@@ -34,7 +34,7 @@
 | Прогони smoke | Actions → `smoke`: job `prod` — прод за змінною репо `PROD_URL` (після прод-деплою і щодня за `schedule`), job `deploy` — кожен непродовий деплой (staging і preview PR) за адресою саме цього деплою |
 | Vercel | команда `pimpyuwus-projects`, проєкт `property-workflows` → Deployments, Logs, Observability |
 | Supabase — прод | проєкт `property-workflows`, ref `rkbvonfswmnfuewhfhae` (ref — ідентифікатор з адреси `https://<ref>.supabase.co`, не секрет; ключі — ніколи) → Logs, Advisors. Змінні — Vercel Production |
-| Supabase — staging | окремий проєкт, ref `alkzfbwlnzvtzaqichlx` → Logs, Advisors. Змінні — Vercel Preview: `NEXT_PUBLIC_SUPABASE_URL` для всіх гілок, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` і `APP_ENV` — лише для гілки `staging`. Міграції — CI, job `db-deploy-staging` перед `db-deploy` |
+| Supabase — staging | окремий проєкт, ref `alkzfbwlnzvtzaqichlx` → Logs, Advisors. Змінні — Vercel Preview: `NEXT_PUBLIC_SUPABASE_URL` і `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` для всіх гілок (staging і preview PR ходять в одну базу staging), `APP_ENV` — лише для гілки `staging`. Міграції — CI, job `db-deploy-staging` перед `db-deploy` |
 | AI-парсинг документів | OpenRouter, безкоштовні моделі з `src/lib/ai/models.ts`; ключ `OPENROUTER_API_KEY` — лише змінні Vercel (Production, Preview) |
 | Статус-сторінки провайдерів | vercel-status.com · status.supabase.com · githubstatus.com · status.openrouter.ai. Дивимось на компонент і регіон **нашого** проєкту (Supabase → Settings → General → Region; Vercel → деплой → Functions) |
 | Доступ PM до staging | спільне посилання Vercel (Share) на деплой гілки `staging`: розробник надсилає його PM особисто. Захист Vercel — Standard Protection: preview і staging закриті входом Vercel, прод відкритий |
@@ -115,7 +115,7 @@ Resume project.**
 | Що | Де новий | Де замінити | Що ще |
 |---|---|---|---|
 | Ключі Supabase **прод-проєкту** (`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`; секретний — лише для скриптів) | прод-проєкт → Settings → API Keys | Vercel → Environment Variables → **лише Production** | **Redeploy** проду: `NEXT_PUBLIC_*` вбудовуються під час збірки (розділ 5) |
-| Ключі Supabase **проєкту staging** | проєкт staging → Settings → API Keys | Vercel → Preview, гілка `staging` (publishable); локальний `.env.local` (секретний — для `npm run users:demo`) | Redeploy `staging` (розділ 5) |
+| Ключі Supabase **проєкту staging** | проєкт staging → Settings → API Keys | Vercel → Preview, усі гілки (publishable); локальний `.env.local` (секретний — для `npm run users:demo`) | Redeploy `staging` (розділ 5) і новий push у відкриті PR |
 | `SUPABASE_DB_URL` (після зміни пароля бази) | Connect у тому самому проєкті, Session pooler | GitHub → Environments → `production` чи `staging` | наступний прогін CI: запобіжник звіряє ref із `SUPABASE_PROD_REF` / `SUPABASE_STAGING_REF` |
 | `VERCEL_AUTOMATION_BYPASS_SECRET` | Vercel → Settings → Deployment Protection → Protection Bypass for Automation | GitHub → Settings → Secrets → Actions | redeploy staging, ручний прогін smoke з `url` = адреса staging |
 | `TELEGRAM_BOT_TOKEN` | Telegram, BotFather (перевипуск токена; назву команди звірте в інтерфейсі) | GitHub Secrets і змінні Vercel (Production, Preview) | Redeploy (для `onRequestError`); ручний прогін smoke з `url=https://example.invalid` → алерт прийшов |
@@ -146,9 +146,9 @@ Resume project.**
    |---|---|
    | `Supabase (<ref>) не приймає NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (HTTP 401)` | скопіюйте publishable key **саме проєкту `<ref>`** у змінні Vercel цього середовища, Redeploy |
    | `… — це СЕКРЕТНИЙ ключ` | у змінну потрапив секретний ключ: **перевипустіть його** в Supabase (розділ 4) і вставте publishable |
-   | `… не задано` | змінної немає для цього середовища (Production чи гілка `staging`) — додайте |
+   | `… не задано` | змінної немає для цього середовища (Production чи Preview) — додайте |
    | попередження `не відповів` / `на паузі` / `відповів HTTP 5xx` | збірка не падає; ключ перевірить smoke після деплою (розділ 1, розділ 3) |
-   | попередження `не задано для Vercel preview, гілка …` | Preview гілки PR без змінних Supabase: збірка йде, але цей Preview без бази не працює |
+   | попередження `не задано для Vercel preview, гілка …` | Preview гілки PR без змінних Supabase: збірка йде, але цей Preview віддає 500 і smoke `deploy` червоний. Змінні Supabase в Preview мають бути для **всіх** гілок, не лише `staging` |
 
    Поки збірка червона, живим лишається попередній деплой — користувачі хибного ключа не бачать.
 4. **Перевірка:** новий деплой Ready → smoke `deploy` (staging) чи `prod` зелений; `/api/health` → `"db":"ok"`.
@@ -185,14 +185,14 @@ Resume project.**
 
 - Гілка `staging` отримує зміни лише з `main`: `git switch staging && git merge origin/main` і push (або PR
   `main → staging`). Окремої розробки на ній немає.
-- **Власна база:** проєкт Supabase `alkzfbwlnzvtzaqichlx`. Локальна розробка теж ходить у неї; прод-ключів у Preview
+- **Власна база:** проєкт Supabase `alkzfbwlnzvtzaqichlx`. Preview PR і локальна розробка теж ходять у неї; прод-ключів у Preview
   немає. Дані — лише синтетичні (`*@example.test`), акаунти — `npm run users:demo`; прод-даних у staging не копіюємо.
 - **Міграції** — лише CI: на злитті в `main` спершу `db-deploy-staging` (база staging), потім `db-deploy` (прод). Обидва
   звіряють ref проєкту з `SUPABASE_STAGING_REF` / `SUPABASE_PROD_REF`. Упала на staging — прод не мігрує;
   виправлення — нова міграція вперед.
 - **Дріл** — лише на staging, без міграцій і без видалення даних.
-- Змінні лише для гілки `staging`: `APP_ENV=staging` і `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` бази staging (Vercel →
-  Environment Variables → Preview → Branch `staging`).
+- Змінна лише для гілки `staging`: `APP_ENV=staging` (Vercel → Environment Variables → Preview → Branch `staging`).
+  `NEXT_PUBLIC_SUPABASE_URL` і `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` бази staging — для всіх гілок Preview.
 
 ## 9. Розбір з агентом: профіль «лише пропонує»
 
