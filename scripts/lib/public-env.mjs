@@ -80,7 +80,7 @@ export function classifyKeyProbe({ status, body }) {
  * Перевірка змінних середовища збірки.
  * - Поза Vercel без змінних (CI job app, локальний `npm run build` — Next.js читає .env.local сам, уже після цього
  *   скрипта) — пропускаємо: там немає справжніх значень, а перевіряти треба саме ті, що підуть у деплой.
- * - Preview гілки PR (не staging) без однієї зі змінних — попередження: там їх може не бути за налаштуваннями Vercel.
+ * - Preview гілки PR (не staging) без однієї зі змінних — попередження, не зламана збірка PR (див. коментар нижче).
  * - На Vercel (VERCEL=1) або з CHECK_PUBLIC_ENV_PROBE=1: формат + один GET до Supabase (той самий, що в /api/health).
  *   Мережа недоступна чи тайм-аут — попередження, не помилка: збірка не залежить від доступності Supabase.
  */
@@ -94,8 +94,8 @@ export async function checkPublicEnv({ env, fetchImpl, timeoutMs = 8_000 }) {
   if (!probe && !url && !key) {
     return { errors: [], warnings: [], summary: `змінних Supabase немає (${where}) — перевірку пропущено` };
   }
-  // Preview гілки PR: змінні можуть бути задані лише для гілки staging (так налаштовано Vercel цього проєкту) —
-  // такий деплой ніхто не перевіряє, тож відсутня змінна там — попередження, а не зламана збірка PR.
+  // Preview гілки PR: змінні Supabase у Vercel задано для всіх гілок Preview (база staging). Якщо їх обмежать гілкою
+  // staging, збірка PR не падає — попередження, а червоний smoke `deploy` (HTTP 500) покаже, що Preview без бази.
   // Production і staging без змінної — помилка. Хибне значення (формат чи відповідь Supabase) — помилка всюди.
   const optional = onVercel && env.VERCEL_ENV === "preview" && !REQUIRED_PREVIEW_BRANCHES.includes(env.VERCEL_GIT_COMMIT_REF ?? "");
   if (optional && (!url || !key)) {
