@@ -92,7 +92,7 @@
 - **Зупинили шкоду:** повернули правильний `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Preview, гілка `staging`) і
   запустили нову збірку порожнім комітом `7a79d56`, бо Redeploy з інтерфейсу не стартував.
 - **Виправили причину:** перевірка змінних перед `next build` (дія 1). Хибний ключ тепер ламає збірку у Vercel, і
-  живим лишається попередній робочий деплой. PR — гілка `task/incident-2026-11-28`.
+  живим лишається попередній робочий деплой: [#76](https://github.com/vsmrnk/property-workflows/pull/76).
 
 ## Що спрацювало, що ні, де пощастило
 
@@ -117,7 +117,7 @@
 
 | Дія | Власник | Перевірка, якою вона стала | Посилання |
 |---|---|---|---|
-| 1. Перед `next build` перевіряти `NEXT_PUBLIC_SUPABASE_URL` і `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: формат (не секретний ключ, не legacy JWT, без пробілів) і чи **приймає Supabase ключ** (той самий запит, що в `/api/health`). Ключ не прийнято → збірка у Vercel падає, живим лишається попередній деплой. Значення ніколи не друкується | розробник | `scripts/check-public-env.mjs` у `npm run build` (виконується в кожній збірці Vercel) + тести `tests/scripts/check-public-env.test.ts`, серед них сценарій цього дрілу. **Зроблено** | PR з гілки `task/incident-2026-11-28` |
+| 1. Перед `next build` перевіряти `NEXT_PUBLIC_SUPABASE_URL` і `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: формат (не секретний ключ, не legacy JWT, без пробілів) і чи **приймає Supabase ключ** (той самий запит, що в `/api/health`). Ключ не прийнято → збірка у Vercel падає, живим лишається попередній деплой. Значення ніколи не друкується | розробник | `scripts/check-public-env.mjs` у `npm run build` (виконується в кожній збірці Vercel) + тести `tests/scripts/check-public-env.test.ts`, серед них сценарій цього дрілу. **Зроблено** | [#76](https://github.com/vsmrnk/property-workflows/pull/76) |
 | 2. Причина збою в тексті алерту Telegram (перший рядок `fail` зі smoke, без секретів) | розробник | крок алерту в `.github/workflows/smoke.yml` + тест `scripts/smoke.mjs`. Відкрито | — |
 | 3. Щоденний smoke staging, не лише проду: ловить ключ, відкликаний у Supabase вже **після** збірки, бо дія 1 цього не бачить | розробник | `schedule` у `.github/workflows/smoke.yml` для адреси гілки `staging`. Відкрито | — |
 | 4. Після зміни змінної у Vercel — Redeploy і чекати smoke. Якщо деплой не з'явився за 2 хв — порожній коміт у гілку | розробник | крок у `docs/runbook.md` (сценарій «змінна середовища»). В роботі | гілка `task/runbook` |
