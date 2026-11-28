@@ -8,6 +8,8 @@ const KEY_NAME = "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY";
 const URL_NAME = "NEXT_PUBLIC_SUPABASE_URL";
 /** Код SQLSTATE Postgres (напр. 42501 «permission denied»): запит дійшов до бази, отже ключ прийнято. */
 const SQLSTATE = /^[0-9A-Z]{5}$/;
+/** Гілки Preview, на яких змінні обов'язкові: staging — середовище приймання й дрілу. */
+const REQUIRED_PREVIEW_BRANCHES = ["staging"];
 
 /** Що не так з форматом публічного ключа — список причин без значення ключа. */
 export function keyProblems(key) {
@@ -78,6 +80,7 @@ export function classifyKeyProbe({ status, body }) {
  * Перевірка змінних середовища збірки.
  * - Поза Vercel без змінних (CI job app, локальний `npm run build` — Next.js читає .env.local сам, уже після цього
  *   скрипта) — пропускаємо: там немає справжніх значень, а перевіряти треба саме ті, що підуть у деплой.
+ * - Preview гілки PR (не staging) без однієї зі змінних — попередження: там їх може не бути за налаштуваннями Vercel.
  * - На Vercel (VERCEL=1) або з CHECK_PUBLIC_ENV_PROBE=1: формат + один GET до Supabase (той самий, що в /api/health).
  *   Мережа недоступна чи тайм-аут — попередження, не помилка: збірка не залежить від доступності Supabase.
  */
@@ -90,6 +93,20 @@ export async function checkPublicEnv({ env, fetchImpl, timeoutMs = 8_000 }) {
 
   if (!probe && !url && !key) {
     return { errors: [], warnings: [], summary: `змінних Supabase немає (${where}) — перевірку пропущено` };
+  }
+  // Preview гілки PR: змінні можуть бути задані лише для гілки staging (так налаштовано Vercel цього проєкту) —
+  // такий деплой ніхто не перевіряє, тож відсутня змінна там — попередження, а не зламана збірка PR.
+  // Production і staging без змінної — помилка. Хибне значення (формат чи відповідь Supabase) — помилка всюди.
+  const optional = onVercel && env.VERCEL_ENV === "preview" && !REQUIRED_PREVIEW_BRANCHES.includes(env.VERCEL_GIT_COMMIT_REF ?? "");
+  if (optional && (!url || !key)) {
+    const missing = [!url && URL_NAME, !key && KEY_NAME].filter(Boolean).join(", ");
+    const present = [...(url ? urlProblems(url, onVercel) : []), ...(key ? keyProblems(key) : [])];
+    if (present.length) return { errors: present, warnings: [], summary: "" };
+    return {
+      errors: [],
+      warnings: [`${missing} не задано для ${where} — збірка йде, але цей Preview без бази не працюватиме`],
+      summary: `Preview гілки PR без змінних Supabase (${where}) — мережеву перевірку пропущено`,
+    };
   }
   const errors = [...urlProblems(url, onVercel), ...keyProblems(key)];
   if (errors.length || !probe) {

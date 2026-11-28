@@ -108,6 +108,29 @@ describe("checkPublicEnv: перевірка перед next build", () => {
     expect(calls).toHaveLength(0);
   });
 
+  it("Preview гілки PR без ключа (ключ задано лише для staging) — попередження, збірка не падає", async () => {
+    const { calls, impl } = fakeFetch(200, []);
+    const prPreview = { ...vercel, VERCEL_GIT_COMMIT_REF: "task/incident-2026-11-28" };
+    const result = await checkPublicEnv({ env: { ...prPreview, NEXT_PUBLIC_SUPABASE_URL: URL_OK }, fetchImpl: impl });
+    expect(result.errors).toEqual([]);
+    expect(result.warnings[0]).toMatch(/NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY не задано для Vercel preview, гілка task\//);
+    expect(calls).toHaveLength(0);
+    const secret = await checkPublicEnv({
+      env: { ...prPreview, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_secret_FAKE" },
+      fetchImpl: impl,
+    });
+    expect(secret.errors[0]).toMatch(/СЕКРЕТНИЙ/);
+  });
+
+  it("Production без ключа — збірка падає", async () => {
+    const { impl } = fakeFetch(200, []);
+    const result = await checkPublicEnv({
+      env: { VERCEL: "1", VERCEL_ENV: "production", VERCEL_GIT_COMMIT_REF: "main", NEXT_PUBLIC_SUPABASE_URL: URL_OK },
+      fetchImpl: impl,
+    });
+    expect(result.errors).toEqual(["NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY не задано"]);
+  });
+
   it("Supabase недоступний — попередження, збірка не падає (ключ перевірить smoke)", async () => {
     const result = await checkPublicEnv({
       env: { ...vercel, NEXT_PUBLIC_SUPABASE_URL: URL_OK, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: KEY_OK },
