@@ -142,6 +142,35 @@ describe("checkPublicEnv: перевірка перед next build", () => {
     expect(result.errors).toEqual([]);
     expect(result.warnings[0]).toMatch(/не відповів/);
   });
+
+  it("тіло відповіді обірвалось — попередження, а не виняток", async () => {
+    const result = await checkPublicEnv({
+      env: { ...vercel, NEXT_PUBLIC_SUPABASE_URL: URL_OK, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: KEY_OK },
+      fetchImpl: async () =>
+        ({
+          status: 200,
+          text: async () => {
+            throw new TypeError("terminated");
+          },
+        }) as unknown as Response,
+      timeoutMs: 50,
+    });
+    expect(result.errors).toEqual([]);
+    expect(result.warnings[0]).toMatch(/не відповів/);
+    expect(result.summary).not.toMatch(/приймає/);
+  });
+
+  it("HTTP 503 — попередження, і summary не підтверджує ключ", async () => {
+    const { impl } = fakeFetch(503, "upstream");
+    const result = await checkPublicEnv({
+      env: { ...vercel, NEXT_PUBLIC_SUPABASE_URL: URL_OK, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: KEY_OK },
+      fetchImpl: impl,
+    });
+    expect(result.errors).toEqual([]);
+    expect(result.warnings[0]).toMatch(/HTTP 503/);
+    expect(result.summary).toMatch(/ключ не перевірено мережею/);
+    expect(result.summary).not.toMatch(/приймає/);
+  });
 });
 
 describe("scripts/check-public-env.mjs: код виходу", () => {

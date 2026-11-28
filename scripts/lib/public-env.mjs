@@ -116,8 +116,11 @@ export async function checkPublicEnv({ env, fetchImpl, timeoutMs = 8_000 }) {
   const ref = refOf(url) ?? "локальний стек";
   const target = `${url.replace(/\/+$/, "")}/rest/v1/profiles?select=id&limit=1`;
   let response;
+  let body;
   try {
     response = await fetchImpl(target, { headers: { apikey: key }, signal: AbortSignal.timeout(timeoutMs) });
+    // Тіло читаємо в тому самому try: обрив передачі чи тайм-аут під час читання — теж мережевий збій, не вирок ключу.
+    body = await response.text();
   } catch {
     return {
       errors: [],
@@ -125,7 +128,7 @@ export async function checkPublicEnv({ env, fetchImpl, timeoutMs = 8_000 }) {
       summary: `формат змінних Supabase гаразд (${where})`,
     };
   }
-  const verdict = classifyKeyProbe({ status: response.status, body: await response.text() });
+  const verdict = classifyKeyProbe({ status: response.status, body });
   if (verdict === "rejected") {
     errors.push(
       `Supabase (${ref}) не приймає ${KEY_NAME} (HTTP ${response.status}): ключ іншого проєкту, відкликаний або з ` +
@@ -140,5 +143,9 @@ export async function checkPublicEnv({ env, fetchImpl, timeoutMs = 8_000 }) {
       : verdict === "unknown"
         ? [`Supabase (${ref}) відповів HTTP ${response.status} — ключ не перевірено мережею, перевірить smoke`]
         : [];
-  return { errors: [], warnings, summary: `Supabase ${ref} приймає публічний ключ (${where})` };
+  const summary =
+    verdict === "accepted"
+      ? `Supabase ${ref} приймає публічний ключ (${where})`
+      : `формат змінних Supabase гаразд; ключ не перевірено мережею (${where})`;
+  return { errors: [], warnings, summary };
 }
