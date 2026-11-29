@@ -102,12 +102,12 @@ export default async function TemplatesPage() {
                     <TableCell className="pr-5">
                       <span className="flex justify-end gap-2">
                         {isAdmin ? (
-                          <Link href={`/templates/${t.id}/edit`} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+                          <Link href={`/templates/${t.id}/edit`} className={buttonVariants({ variant: "outline", size: "sm" })}>
                             Edit<span className="sr-only"> “{name}”</span>
                           </Link>
                         ) : null}
                         {isAdmin ? (
-                          <Link href={`/templates/${t.id}/versions`} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+                          <Link href={`/templates/${t.id}/versions`} className={buttonVariants({ variant: "outline", size: "sm" })}>
                             Versions<span className="sr-only"> of “{name}”</span>
                           </Link>
                         ) : null}

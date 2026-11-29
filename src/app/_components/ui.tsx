@@ -106,8 +106,9 @@ export function AppShell({
             Loading…
           </p>
         ) : null}
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8" aria-busy={busy || undefined}>
-          <div className="flex w-full flex-col gap-6">{children}</div>
+        {/* Контент тягнеться до низу вікна: панель дій форми (mt-auto) стоїть унизу й на короткій сторінці. */}
+        <main className="flex flex-1 flex-col px-4 py-6 sm:px-6 lg:px-8" aria-busy={busy || undefined}>
+          <div className="flex w-full flex-1 flex-col gap-6">{children}</div>
         </main>
       </div>
     </div>

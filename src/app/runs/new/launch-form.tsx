@@ -33,7 +33,7 @@ export function LaunchForm({
   const allTasks = sections.flatMap((section) => section.tasks);
 
   return (
-    <form action={formAction} className="flex flex-col gap-8">
+    <form action={formAction} className="flex flex-1 flex-col gap-8">
       <input type="hidden" name="templateId" value={templateId} />
 
       {/* Два кроки однаковою розкладкою: ліворуч назва кроку й пояснення, праворуч поля (від lg; вужче — одне під одним). */}
@@ -117,7 +117,8 @@ export function LaunchForm({
         </div>
       </section>
 
-      <div className="flex justify-end gap-2 border-t border-border pt-6">
+      {/* Панель дій прижата до низу вікна: на короткій сторінці — унизу, на довгій — липне під час прокрутки. */}
+      <div className="sticky bottom-0 z-10 -mx-4 mt-auto -mb-6 flex justify-end gap-2 border-t border-border bg-background px-4 py-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <Link href="/runs/new" className={buttonVariants({ variant: "ghost" })}>
           Cancel
         </Link>
