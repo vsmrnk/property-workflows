@@ -54,6 +54,7 @@ export const NO_TEMPLATES_MANAGER = "No templates yet. An administrator creates 
 export const NO_TEMPLATES_ADMIN = "No templates yet. Create a template to start.";
 /** Шаблон без версії за прямим посиланням менеджера (AC-EDITOR-16). */
 export const TEMPLATE_NOT_FOUND = "Template not found";
+export const TEMPLATE_NOT_FOUND_HINT = "The link may be wrong, or the template is not available yet.";
 export const NO_VERSIONS = "No versions yet. Save the template to create version 1.";
 /** Шаблон без версії у формі запуску адміністратора (AC-EDITOR-10). */
 export const SAVE_TO_LAUNCH = "Save the template to launch it";

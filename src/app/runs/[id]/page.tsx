@@ -76,7 +76,7 @@ export default async function RunPage({ params }: PageProps<"/runs/[id]">) {
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span>{run.template_name}</span>
             <span aria-hidden="true">·</span>
-            <span data-testid="run-template-version">{runVersionLabel(run.template_version)}</span>
+            <span className="figures" data-testid="run-template-version">{runVersionLabel(run.template_version)}</span>
             <span aria-hidden="true">·</span>
             <span className="min-w-0 truncate">
               Run manager <span className="text-foreground">{manager}</span>

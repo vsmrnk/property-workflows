@@ -42,7 +42,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           {CORNERS.map((c) => (
             <span key={c} aria-hidden="true" className={`absolute hidden size-3 border-foreground/35 lg:block ${c}`} />
           ))}
-          <div className="grid overflow-hidden rounded-card border border-border bg-card text-card-foreground shadow-float lg:grid-cols-[minmax(0,1fr)_26rem]">
+          <div className="grid overflow-hidden rounded-card border border-border bg-card text-card-foreground lg:grid-cols-[minmax(0,1fr)_26rem]">
             <div className="hidden border-r border-border bg-background lg:flex">
               <RunExample />
             </div>

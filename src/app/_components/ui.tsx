@@ -230,6 +230,33 @@ export function Card({ children, className, ...rest }: { children: ReactNode; cl
 }
 
 /**
+ * «Не знайдено» — одна картка для рану, шаблону й невідомої адреси: посилання назад над нею, назва (h1) і пояснення.
+ */
+export function NotFoundState({
+  title,
+  description,
+  back,
+  titleTestId,
+}: {
+  title: string;
+  description: string;
+  back: { href: string; label: string };
+  titleTestId?: string;
+}) {
+  return (
+    <>
+      <BackLink href={back.href}>{back.label}</BackLink>
+      <Card className="flex flex-col items-center gap-2 px-6 py-14 text-center">
+        <h1 className="text-title font-semibold font-stretch-semi-condensed" data-testid={titleTestId}>
+          {title}
+        </h1>
+        <p className="max-w-sm text-sm text-muted-foreground">{description}</p>
+      </Card>
+    </>
+  );
+}
+
+/**
  * Відмова на сторінці (AC-EDITOR-07, AC-DSYS-02): «Not enough rights» і «Back to templates» у тому самому каркасі,
  * без жодних даних. Сторінка, що її показує, не робить запитів до даних, яких роль не бачить.
  */

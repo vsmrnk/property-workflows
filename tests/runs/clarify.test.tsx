@@ -13,6 +13,8 @@ import { CONFIRM_NOTICE, canMarkDone, groupBySection, needsConfirmation, require
 // Дія сервера підмінена: тест перевіряє, чи кнопка її надсилає, а не базу.
 // eslint-disable-next-line no-restricted-syntax -- Server Action — мережева межа (POST-ендпойнт); тест перевіряє UI компонента, а саму дію — tests/runs/actions.test.ts, tests/templates/editor.test.tsx і SQL/RLS у tests/db/
 vi.mock("@/app/runs/[id]/actions", () => ({ markTaskDone: vi.fn(async () => ({})) }));
+// «Run not found» рендериться в каркасі застосунку: навігації потрібна поточна адреса.
+vi.mock("next/navigation", () => ({ usePathname: () => "/runs/x" }));
 
 const RUN = "00000000-0000-4000-8000-000000000001";
 const TASK = "00000000-0000-4000-8000-000000000002";

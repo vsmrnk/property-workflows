@@ -2,7 +2,7 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { TableCell, TableRow } from "@/components/ui/table";
 import { TASK_ACTION_CELL, TASK_NAME_CELL, TASK_ROW, TASK_STATUS_CELL, TaskSection } from "../runs/[id]/task-section";
-import { AppShell, Card, Icon, PageHeader } from "./ui";
+import { AppShell, Card, DimensionLine, Icon, PageHeader } from "./ui";
 
 // Скелетони лише на місці даних з бази. Заголовки, підписи, кнопки й навігація — справжні й показуються одразу.
 
@@ -43,7 +43,7 @@ export function RunsListSkeleton() {
         }
       />
       <Card>
-        <TableRows rows={4} cols={["w-48", "w-32", "w-40", "w-20", "w-32"]} />
+        <TableRows rows={4} cols={["w-48", "w-32", "w-40", "w-20", "w-32", "w-20"]} />
       </Card>
     </AppShell>
   );
@@ -66,11 +66,15 @@ function Line({ className, height = "h-5" }: { className: string; height?: strin
 export function RunDetailSkeleton() {
   return (
     <AppShell email={null} role={null} crumbs={[{ label: "Runs", href: "/" }, { label: "…" }]} busy>
-      <div className="min-w-0">
-        <Line height="h-[1.8rem]" className="h-6 w-72 max-w-full" />
-        <div className="mt-1">
-          <Line className="h-3.5 w-[28rem] max-w-full" />
+      {/* Як PageHeader: назва, метадані й розмірна лінія під ними. */}
+      <div className="flex flex-col gap-4">
+        <div className="min-w-0">
+          <Line height="h-[1.8rem]" className="h-6 w-72 max-w-full" />
+          <div className="mt-1">
+            <Line className="h-3.5 w-[28rem] max-w-full" />
+          </div>
         </div>
+        <DimensionLine />
       </div>
       {/* Від xl — дві колонки, як у менеджера рану й адміна (права — «Parse a document»). Вміст правої колонки — лише
           обрис картки: хто блоку не бачить, після завантаження отримає одну колонку. */}
@@ -140,10 +144,34 @@ export function RunDetailSkeleton() {
 
 export function TemplatesSkeleton() {
   return (
-    <AppShell email={null} role={null} crumbs={[{ label: "Launch a template" }]} busy>
+    <AppShell email={null} role={null} crumbs={[{ label: "Runs", href: "/" }, { label: "Launch a template" }]} busy>
       <PageHeader title="Launch a template" description="Choose the process to start for a case." />
       <Card>
         <TableRows rows={2} cols={["w-48", "w-16", "w-20", "w-16"]} />
+      </Card>
+    </AppShell>
+  );
+}
+
+/**
+ * Розділ «Templates» (список, сторінка шаблону, редактор, версії): назва сторінки відома лише після завантаження, тому
+ * на її місці — смуга; крихта «Templates» і розмірна лінія — справжні. Без цього під час переходу показувався б
+ * скелетон «Runs» з кореневого loading.tsx.
+ */
+export function TemplateAreaSkeleton() {
+  return (
+    <AppShell email={null} role={null} crumbs={[{ label: "Templates", href: "/templates" }, { label: "…" }]} busy>
+      <div className="flex flex-col gap-4">
+        <div className="min-w-0">
+          <Line height="h-[1.8rem]" className="h-6 w-64 max-w-full" />
+          <div className="mt-1">
+            <Line className="h-3.5 w-80 max-w-full" />
+          </div>
+        </div>
+        <DimensionLine />
+      </div>
+      <Card>
+        <TableRows rows={3} cols={["w-48", "w-16", "w-24", "w-32"]} />
       </Card>
     </AppShell>
   );

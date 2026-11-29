@@ -60,7 +60,11 @@ async function launchTemplate(templateId: string, meId: string, shell: Shell) {
       <PageHeader
         title={`Launch “${name ?? "template"}”`}
         description={
-          launchable ? `${versionLabel(launchable.current_version!)} · Name the case and choose who does each task.` : undefined
+          launchable ? (
+            <>
+              <span className="figures">{versionLabel(launchable.current_version!)}</span> · Name the case and choose who does each task.
+            </>
+          ) : undefined
         }
       />
       {launchable ? (
