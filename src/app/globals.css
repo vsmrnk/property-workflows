@@ -255,6 +255,22 @@
   background-position: -1px -1px;
 }
 
+/* Та сама сітка на аркуші чорнила (ліва панель входу): лінії кольору крейди сайдбару, тонші за кальку. */
+@utility bg-drafting-ink {
+  background-color: var(--sidebar);
+  background-image:
+    linear-gradient(color-mix(in oklch, var(--sidebar-foreground) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklch, var(--sidebar-foreground) 9%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in oklch, var(--sidebar-foreground) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in oklch, var(--sidebar-foreground) 4%, transparent) 1px, transparent 1px);
+  background-size:
+    40px 40px,
+    40px 40px,
+    8px 8px,
+    8px 8px;
+  background-position: -1px -1px;
+}
+
 /* Цифри й дати — моноширинним (лічильники, версії, дати, суми): табличні. Розмір не задає (його дає text-*), а
    font-size-adjust вирівнює висоту малих літер моно з гротеском, щоб цифри не випирали в рядку. */
 @utility figures {

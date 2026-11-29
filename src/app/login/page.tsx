@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, Form } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Brand } from "../_components/ui";
+import { Brand, DimensionLine } from "../_components/ui";
 import { ThemeSelect } from "../_components/theme-select";
 import { login } from "./actions";
 import { RunExample } from "./run-example";
@@ -17,22 +17,37 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { error, next } = await searchParams;
   const message = typeof error === "string" ? ERRORS[error] : undefined;
 
-  // Той самий каркас, що й у застосунку (AC-DSYS-03): шапка зі знаком продукту й «Theme». Під нею — одна пара по центру
-  // екрана: форма і (від lg) вигаданий приклад рану, вирівняні за центром; на вужчому екрані лише форма.
+  // Той самий каркас, що й у застосунку (AC-DSYS-03). Від lg ліворуч — аркуш чорнила на всю висоту, як сайдбар: знак
+  // продукту в рядку h-14, під ним на сітці вигаданий приклад рану. Праворуч — колонка з хедером h-14 («Theme») і
+  // формою на кальці. На вужчому екрані — лише хедер (знак продукту й «Theme») і форма.
   return (
-    <div className="flex min-h-svh flex-col bg-drafting">
-      <header className="border-b border-border bg-card">
-        <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+    <div className="flex min-h-svh">
+      <aside className="rail hidden w-[46%] max-w-3xl shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex">
+        <div className="flex h-14 items-center border-b border-sidebar-border px-6 text-sidebar-accent-foreground">
           <Brand />
-          <ThemeSelect />
         </div>
-      </header>
-      {/* Оптичний центр: нижній відступ більший за верхній, щоб пара не «провисала». */}
-      <main className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6 sm:pb-[14vh] lg:px-8">
-        <div className="grid w-full max-w-md items-center gap-16 lg:max-w-none lg:grid-cols-[26rem_28rem] lg:justify-center xl:gap-28">
-          <div className="login-rise w-full rounded-card border border-border bg-card p-6 sm:p-8">
+        <div className="flex flex-1 items-center justify-center bg-drafting-ink px-10 py-12 xl:px-16">
+          <div className="w-full max-w-md">
+            <RunExample />
+          </div>
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col bg-drafting">
+        <header className="border-b border-border bg-card">
+          <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6 lg:justify-end lg:px-8">
+            <span className="lg:hidden">
+              <Brand />
+            </span>
+            <ThemeSelect />
+          </div>
+        </header>
+        {/* Оптичний центр: нижній відступ більший за верхній, щоб форма не «провисала». */}
+        <main className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6 sm:pb-[14vh] lg:px-8">
+          <div className="login-rise w-full max-w-sm rounded-card border border-border bg-card p-6 shadow-card sm:p-8">
             <h1 className="text-title font-semibold font-stretch-semi-condensed">Sign in</h1>
             <p className="mt-1 text-sm text-muted-foreground">For the agency&apos;s team and its vendors.</p>
+            <DimensionLine className="mt-5" />
 
             <Form action={login} className="mt-6 flex flex-col gap-4">
               {typeof next === "string" ? <input type="hidden" name="next" value={next} /> : null}
@@ -72,11 +87,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
               </Button>
             </Form>
           </div>
-          <aside className="hidden lg:block">
-            <RunExample />
-          </aside>
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

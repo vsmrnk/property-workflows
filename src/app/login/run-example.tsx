@@ -22,7 +22,7 @@ export function RunExample() {
   const done = TASKS.filter((t) => t.done).length;
   return (
     <figure aria-hidden="true" className="login-rise w-full select-none [--rise-delay:120ms]">
-      <div className="rounded-card border border-border bg-card">
+      <div className="rounded-card border border-border bg-card text-card-foreground">
         <div className="flex flex-col gap-3 border-b border-border p-5">
           <span className="text-sm text-muted-foreground">Tenant move-out · <span className="figures">v2</span></span>
           <div className="flex flex-wrap items-center gap-2">
