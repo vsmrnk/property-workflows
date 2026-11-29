@@ -52,7 +52,7 @@ export function ParseDocumentBlock({ runId }: { runId: string }) {
   };
 
   return (
-    <Card data-testid="parse-document">
+    <Card className="@container" data-testid="parse-document">
       {/* Шапка — як у секцій рану й «Saved values»: однакові картки на одній сторінці. */}
       <div className="border-b border-border px-5 py-3">
         <h2 className="text-sm font-semibold">Parse a document</h2>
@@ -77,7 +77,7 @@ export function ParseDocumentBlock({ runId }: { runId: string }) {
               rows={3}
               className="max-h-96 min-h-20 resize-none rounded-b-none border-0 bg-transparent shadow-none focus-visible:ring-0"
             />
-            <div className="flex flex-wrap items-center gap-1 border-t border-border p-2 sm:gap-2">
+            <div className="flex flex-wrap items-center gap-1 border-t border-border p-2 @md:gap-2">
               <UploadButton
                 onText={(t) => {
                   setFileError(null);
@@ -87,7 +87,7 @@ export function ParseDocumentBlock({ runId }: { runId: string }) {
               />
               <span className="ml-auto px-1 text-sm text-muted-foreground tabular-nums">
                 {text.length.toLocaleString("en-US")}
-                <span className="max-sm:sr-only"> / {MAX_DOCUMENT_CHARS.toLocaleString("en-US")}</span>
+                <span className="@max-md:sr-only"> / {MAX_DOCUMENT_CHARS.toLocaleString("en-US")}</span>
                 <span className="sr-only"> characters</span>
               </span>
               <Button type="submit" variant="secondary" size="sm" disabled={reading}>
@@ -135,10 +135,10 @@ function UploadButton({ onText, onError }: { onText: (text: string) => void; onE
       )}
     >
       <Icon name="upload" />
-      {/* На телефоні коротко — щоб панель дій лишалась одним рядком; підпис для читача екрана повний. Одним елементом,
+      {/* У вузькій картці (телефон, права колонка) коротко — щоб панель дій лишалась одним рядком; підпис для читача екрана повний. Одним елементом,
           інакше gap кнопки стає між «Upload» і рештою. */}
       <span>
-        Upload<span className="max-sm:sr-only"> a text file</span>
+        Upload<span className="@max-md:sr-only"> a text file</span>
       </span>
       <input id={id} type="file" accept=".txt,text/plain" className="sr-only" onChange={readFile} />
     </label>
@@ -217,7 +217,7 @@ function ReviewForm({ runId, initial, proposed, onDone }: { runId: string; initi
       </Field>
 
       {type === "maintenance_request" ? (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @md:grid-cols-2">
           <Field label="Phone" id={`${id}-phone`} notFound={notFound("phone")}>
             <Input id={`${id}-phone`} value={values.phone} onChange={(e) => set("phone")(e.target.value)} aria-describedby={notFound("phone")} />
           </Field>
@@ -231,7 +231,7 @@ function ReviewForm({ runId, initial, proposed, onDone }: { runId: string; initi
               describedBy={notFound("category")}
             />
           </Field>
-          <Field label="Description" id={`${id}-description`} notFound={notFound("description")} className="sm:col-span-2">
+          <Field label="Description" id={`${id}-description`} notFound={notFound("description")} className="@md:col-span-2">
             <Textarea
               id={`${id}-description`}
               value={values.description}
@@ -261,8 +261,8 @@ function ReviewForm({ runId, initial, proposed, onDone }: { runId: string; initi
             {rows.map((row, index) => {
               const n = index + 1;
               return (
-                <div key={row.key} className="flex items-center gap-2">
-                  <Input aria-label={`Item ${n}`} className="flex-1" value={row.name} onChange={(e) => setRow(row.key, "name", e.target.value)} />
+                <div key={row.key} className="flex flex-wrap items-center gap-2 @md:flex-nowrap">
+                  <Input aria-label={`Item ${n}`} className="basis-full @md:flex-1 @md:basis-auto" value={row.name} onChange={(e) => setRow(row.key, "name", e.target.value)} />
                   <Input
                     aria-label={`Quantity ${n}`}
                     inputMode="decimal"

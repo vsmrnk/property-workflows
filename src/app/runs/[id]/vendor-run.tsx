@@ -55,7 +55,7 @@ export async function vendorRun({ supabase, runId, email }: { supabase: Client; 
                   {task.name}
                 </span>
               </TableCell>
-              <TableCell className="hidden truncate text-muted-foreground md:table-cell">
+              <TableCell className="hidden truncate text-muted-foreground @2xl:table-cell">
                 <span data-testid="task-section">{task.section_name}</span>
               </TableCell>
               <TableCell className="hidden sm:table-cell">

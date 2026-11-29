@@ -31,7 +31,7 @@ export function TaskSection({
   children: ReactNode;
 }) {
   return (
-    <Card className="overflow-visible">
+    <Card className="@container overflow-visible">
       <section aria-labelledby={`section-${sectionKey}`}>
         <div className="flex items-center justify-between border-b border-border px-5 py-3">
           <h2 id={`section-${sectionKey}`} className="text-sm font-semibold">
@@ -43,7 +43,7 @@ export function TaskSection({
           <TableHeader className="max-sm:sr-only">
             <TableRow>
               <TableHead className="pl-5">Task</TableHead>
-              <TableHead className="hidden w-1/4 md:table-cell">{secondColumn}</TableHead>
+              <TableHead className="hidden w-1/4 @2xl:table-cell">{secondColumn}</TableHead>
               <TableHead className="hidden w-28 sm:table-cell">Type</TableHead>
               <TableHead className="w-24">Status</TableHead>
               <TableHead className="w-40 pr-5 text-right">

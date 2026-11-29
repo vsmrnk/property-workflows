@@ -87,63 +87,79 @@ export default async function RunPage({ params }: PageProps<"/runs/[id]">) {
         }
       />
 
-      <Card className="flex flex-col gap-2 p-4">
-        <ProgressBar
-          status={run.status}
-          done={done}
-          total={total}
-          label={progressOf(allTasks)}
-          required={countProgress(allTasks.filter((t) => t.required))}
-        />
-        <p className="text-sm text-muted-foreground">
-          The run completes when every required task is done; optional tasks don&apos;t block it.
-        </p>
-      </Card>
+      {/* Від xl «Parse a document» і «Saved values» — у правій колонці, що лишається на екрані під час прокручування
+          задач (sticky під хедером, довгий вміст гортається всередині). Хто блоку не бачить (AC-DOCAI-14/15) —
+          одна колонка. */}
+      <div
+        className={cn(
+          "grid items-start gap-6",
+          documents && "xl:grid-cols-[minmax(0,1fr)_24rem] 2xl:grid-cols-[minmax(0,1fr)_28rem]",
+        )}
+      >
+        <div className="flex min-w-0 flex-col gap-6">
+          <Card className="flex flex-col gap-2 p-4">
+            <ProgressBar
+              status={run.status}
+              done={done}
+              total={total}
+              label={progressOf(allTasks)}
+              required={countProgress(allTasks.filter((t) => t.required))}
+            />
+            <p className="text-sm text-muted-foreground">
+              The run completes when every required task is done; optional tasks don&apos;t block it.
+            </p>
+          </Card>
 
-      {sections.map((section) => (
-        <TaskSection
-          key={section.key}
-          sectionKey={section.key}
-          name={section.name}
-          secondColumn="Assignee"
-          aside={<span className="text-sm text-muted-foreground tabular-nums">{progressOf(section.tasks)}</span>}
-        >
-          {section.tasks.map((task) => (
-            <TableRow key={task.id} data-testid="run-task" className={TASK_ROW}>
-              <TableCell className={TASK_NAME_CELL}>
-                <span className={cn("font-medium", task.status === "done" && "text-muted-foreground line-through decoration-1")}>
-                  {task.name}
-                </span>
-                <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground md:hidden">
-                  <Icon name="user" className="size-3.5 shrink-0" />
-                  <span className="truncate">{emailOf(people, task.assignee_id)}</span>
-                </span>
-              </TableCell>
-              <TableCell className="hidden truncate text-muted-foreground md:table-cell">
-                <span data-testid="task-assignee">{emailOf(people, task.assignee_id)}</span>
-              </TableCell>
-              <TableCell className="hidden sm:table-cell">
-                <RequirementTag required={task.required} />
-              </TableCell>
-              <TableCell className={TASK_STATUS_CELL}>
-                <TaskStatusBadge status={task.status} />
-              </TableCell>
-              <TableCell className={TASK_ACTION_CELL}>
-                {canMarkDone(task, run, viewer) ? (
-                  <MarkDoneButton
-                    runId={run.id}
-                    taskId={task.id}
-                    taskName={task.name}
-                    confirm={needsConfirmation(task, allTasks)}
-                  />
-                ) : null}
-              </TableCell>
-            </TableRow>
+          {sections.map((section) => (
+            <TaskSection
+              key={section.key}
+              sectionKey={section.key}
+              name={section.name}
+              secondColumn="Assignee"
+              aside={<span className="text-sm text-muted-foreground tabular-nums">{progressOf(section.tasks)}</span>}
+            >
+              {section.tasks.map((task) => (
+                <TableRow key={task.id} data-testid="run-task" className={TASK_ROW}>
+                  <TableCell className={TASK_NAME_CELL}>
+                    <span className={cn("font-medium", task.status === "done" && "text-muted-foreground line-through decoration-1")}>
+                      {task.name}
+                    </span>
+                    <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground @2xl:hidden">
+                      <Icon name="user" className="size-3.5 shrink-0" />
+                      <span className="truncate">{emailOf(people, task.assignee_id)}</span>
+                    </span>
+                  </TableCell>
+                  <TableCell className="hidden truncate text-muted-foreground @2xl:table-cell">
+                    <span data-testid="task-assignee">{emailOf(people, task.assignee_id)}</span>
+                  </TableCell>
+                  <TableCell className="hidden sm:table-cell">
+                    <RequirementTag required={task.required} />
+                  </TableCell>
+                  <TableCell className={TASK_STATUS_CELL}>
+                    <TaskStatusBadge status={task.status} />
+                  </TableCell>
+                  <TableCell className={TASK_ACTION_CELL}>
+                    {canMarkDone(task, run, viewer) ? (
+                      <MarkDoneButton
+                        runId={run.id}
+                        taskId={task.id}
+                        taskName={task.name}
+                        confirm={needsConfirmation(task, allTasks)}
+                      />
+                    ) : null}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TaskSection>
           ))}
-        </TaskSection>
-      ))}
+        </div>
 
-      {documents}
+        {documents ? (
+          <div className="flex min-w-0 flex-col gap-6 xl:sticky xl:top-20 xl:max-h-[calc(100svh-6.5rem)] xl:overflow-y-auto">
+            {documents}
+          </div>
+        ) : null}
+      </div>
     </AppShell>
   );
 }

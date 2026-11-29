@@ -52,7 +52,7 @@ function Value({ label, value }: { label: string; value: string | null }) {
 function SavedDocuments({ documents, people }: { documents: SavedDocument[]; people: Person[] }) {
   if (documents.length === 0) return null;
   return (
-    <Card>
+    <Card className="@container">
       <div className="border-b border-border px-5 py-3">
         <h2 className="text-sm font-semibold">Saved values</h2>
       </div>
@@ -63,11 +63,11 @@ function SavedDocuments({ documents, people }: { documents: SavedDocument[]; peo
             {doc.document_type === "estimate" ? (
               <EstimateValues doc={doc} />
             ) : (
-              <dl className="grid gap-3 sm:grid-cols-3">
+              <dl className="grid gap-3 @md:grid-cols-3">
                 <Value label="Phone" value={doc.phone} />
                 <Value label="Category" value={doc.category} />
                 <Value label="Urgency" value={doc.urgency} />
-                <div className="sm:col-span-3">
+                <div className="@md:col-span-3">
                   <Value label="Description" value={doc.description} />
                 </div>
               </dl>
