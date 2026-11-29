@@ -17,8 +17,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { error, next } = await searchParams;
   const message = typeof error === "string" ? ERRORS[error] : undefined;
 
-  // Той самий каркас, що й у застосунку (AC-DSYS-03): шапка зі знаком продукту й «Theme». Під нею від lg дві колонки —
-  // форма й вигаданий приклад рану без підписів, верхом на одній лінії; на вужчому екрані лише форма.
+  // Той самий каркас, що й у застосунку (AC-DSYS-03): шапка зі знаком продукту й «Theme». Під нею — одна пара по центру
+  // екрана: форма і (від lg) вигаданий приклад рану, вирівняні за центром; на вужчому екрані лише форма.
   return (
     <div className="flex min-h-svh flex-col">
       <header className="border-b border-border bg-card">
@@ -27,10 +27,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           <ThemeSelect />
         </div>
       </header>
-      {/* Одна колонка — по центру з оптичним зсувом угору; від lg обидві колонки починаються на одній висоті (pt-[20vh]), тож верх форми й картки на одній лінії. */}
-      <div className="grid flex-1 lg:grid-cols-2">
-        <main className="flex items-center justify-center px-4 py-12 sm:pb-[16vh] lg:items-start lg:pt-[20vh] lg:pb-12">
-          <div className="w-full max-w-sm">
+      {/* Оптичний центр: нижній відступ більший за верхній, щоб пара не «провисала». */}
+      <main className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6 sm:pb-[14vh] lg:px-8">
+        <div className="grid w-full max-w-sm items-center gap-20 lg:max-w-none lg:grid-cols-[24rem_28rem] lg:justify-center xl:gap-28">
+          <div className="login-rise w-full">
             <h1 className="text-title font-semibold">Sign in</h1>
             <p className="mt-1 text-sm text-muted-foreground">For the agency&apos;s team and its vendors.</p>
 
@@ -72,11 +72,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
               </Button>
             </Form>
           </div>
-        </main>
-        <aside className="hidden items-start justify-center border-l border-border px-8 pt-[20vh] pb-12 lg:flex">
-          <RunExample />
-        </aside>
-      </div>
+          <aside className="hidden lg:block">
+            <RunExample />
+          </aside>
+        </div>
+      </main>
     </div>
   );
 }

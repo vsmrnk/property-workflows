@@ -259,3 +259,51 @@
     background-position: -50% 0;
   }
 }
+
+/* Сторінка входу: один одноразовий момент при відкритті. Форма й приклад рану з'являються (fade + 8px угору),
+   смуга прогресу прикладу заповнюється, виконані задачі по черзі отримують «done». Лише transform/opacity/width,
+   ease-out; без анімації (prefers-reduced-motion: reduce) — одразу кінцевий стан. */
+@media (prefers-reduced-motion: no-preference) {
+  .login-rise {
+    animation: login-rise 600ms cubic-bezier(0.16, 1, 0.3, 1) var(--rise-delay, 0ms) both;
+  }
+  .run-fill {
+    animation: run-fill 900ms cubic-bezier(0.65, 0, 0.35, 1) 450ms both;
+  }
+  .run-tick {
+    animation: run-tick 360ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--run-delay, 0ms) both;
+  }
+  .run-dim {
+    animation: run-dim 300ms ease-out var(--run-delay, 0ms) both;
+  }
+  .run-untick {
+    animation: run-untick 160ms ease-out var(--run-delay, 0ms) backwards;
+  }
+}
+@keyframes login-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes run-fill {
+  from {
+    width: 0;
+  }
+}
+@keyframes run-tick {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes run-untick {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes run-dim {
+  from {
+    color: var(--foreground);
+  }
+}

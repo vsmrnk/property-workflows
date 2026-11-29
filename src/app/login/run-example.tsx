@@ -1,9 +1,15 @@
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import { Icon } from "../_components/ui";
 
 // Вигаданий ран для сторінки входу: показує, що робить застосунок, і не є даними жодного рану (AC-DSYS-03).
 // Назви навмисно не збігаються з жодним шаблоном, секцією, задачею чи раном сида (AC-EDITOR-09 шукає їх на сторінці).
 // Тому — без data-testid і без role="progressbar", прихований від допоміжних технологій (aria-hidden) і без фокусу.
+// Один раз при відкритті ран «відбувається»: смуга заповнюється, а виконані задачі по черзі отримують «done»
+// (класи run-* у globals.css; за prefers-reduced-motion: reduce — одразу кінцевий стан).
+// Затримки галочок узгоджені із заповненням смуги (0.45 с → 1.35 с).
+const TICK_DELAY = ["[--run-delay:550ms]", "[--run-delay:850ms]", "[--run-delay:1150ms]"];
+
 const TASKS = [
   { name: "Agree on the final walkthrough", done: true },
   { name: "Collect all key sets", done: true },
@@ -15,7 +21,7 @@ const TASKS = [
 export function RunExample() {
   const done = TASKS.filter((t) => t.done).length;
   return (
-    <figure aria-hidden="true" className="w-full max-w-md select-none">
+    <figure aria-hidden="true" className="login-rise w-full select-none [--rise-delay:120ms]">
       <div className="rounded-card border border-border bg-card">
         <div className="flex flex-col gap-3 border-b border-border p-5">
           <span className="text-sm text-muted-foreground">Tenant move-out · v2</span>
@@ -28,18 +34,31 @@ export function RunExample() {
               {done} of {TASKS.length} tasks done
             </span>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-track">
-              <div className="h-full w-3/5 rounded-full bg-status-progress-foreground" />
+              <div className="run-fill h-full w-3/5 rounded-full bg-status-progress-foreground" />
             </div>
           </div>
         </div>
         <ul className="divide-y divide-border">
-          {TASKS.map((t) => (
-            <li key={t.name} className="flex items-center justify-between gap-3 px-5 py-2.5 text-sm">
-              <span className={t.done ? "text-muted-foreground" : undefined}>{t.name}</span>
-              <Badge variant={t.done ? "done" : "muted"}>
-                {t.done ? <Icon name="check" className="size-3" /> : null}
-                {t.done ? "done" : "to do"}
-              </Badge>
+          {TASKS.map((t, i) => (
+            <li
+              key={t.name}
+              className={cn("flex items-center justify-between gap-3 px-5 py-2.5 text-sm", t.done && TICK_DELAY[i])}
+            >
+              <span className={t.done ? "run-dim text-muted-foreground" : undefined}>{t.name}</span>
+              {t.done ? (
+                // «to do» і «done» в одній клітинці сітки: «to do» зникає, коли «done» з'являється.
+                <span className="grid justify-items-end [&>*]:col-start-1 [&>*]:row-start-1">
+                  <Badge variant="muted" className="run-untick opacity-0">
+                    to do
+                  </Badge>
+                  <Badge variant="done" className="run-tick">
+                    <Icon name="check" className="size-3" />
+                    done
+                  </Badge>
+                </span>
+              ) : (
+                <Badge variant="muted">to do</Badge>
+              )}
             </li>
           ))}
         </ul>
