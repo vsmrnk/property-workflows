@@ -79,9 +79,9 @@ export function AppShell({
   const back = crumbs.length === 1 ? 0 : linked >= 0 ? linked : crumbs.length - 2;
   return (
     <div className="flex min-h-svh">
-      <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">
+      <aside className="rail sticky top-0 hidden h-svh w-60 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex">
         <div className="flex h-14 items-center border-b border-sidebar-border px-4">
-          <Link href="/" className="rounded-sm">
+          <Link href="/" className="rounded-sm text-sidebar-accent-foreground">
             <Brand />
           </Link>
         </div>

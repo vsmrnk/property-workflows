@@ -2,7 +2,10 @@
 
 - **Джерело:** AI-агент — Claude Code (Claude Opus 5.5); промпт і процес — в описі PR дизайн-системи. Напрям
   задав розробник: «більше схоже на CRM — навігація збоку, хедер, щільний вигляд»; візуальний світ (29.11) —
-  «Креслення / архітектура» (розділ 1). Значення — OKLCH, контраст пораховано (WCAG 2.x).
+  «Креслення / архітектура» (розділ 1); палітру (29.11) обрано з кидка концептів impeccable (`concept-seed`, режим
+  operate): тепла калька й чорне чорнило (doujin newsprint), графітова дошка з лініями-швами в темній темі
+  (developer console); сайдбар — суцільне чорнило (темно-синій штамп із star atlas розробник відхилив).
+  Значення — OKLCH, контраст пораховано (WCAG 2.x).
 - **Вхід від PM:** розділ «Вигляд і тон» у `requirements/product.md` (знімок 2026-10-25,
   solomchaak/property-workflows-spec#1) і вимога «Use one design system across the application»
   (`requirements/19-use-one-design-system.md`, AC-DSYS-01…04). Правила PM нижче — з позначкою «(PM)».
@@ -28,10 +31,12 @@ mistake») і жаргону. Працюють за робочим столом 
 дієслова («Launch», «Save»), повідомлення з AC — дослівно.
 
 **Візуальний світ — «Креслення».** Продукт — про нерухомість і процес, тож мова форми береться з архітектурного
-креслення: чорнило на кальці. Нейтральні — холодні, з відтінком чорнила (hue ≈ 250), а не сірі; робоча область —
-калька з тонкою сіткою (8px і 40px, утиліта `bg-drafting`), на ній — аркуші (картки, сайдбар, хедер) суцільним
-кольором; лінії тонкі (1px), кути майже прямі (`--radius: 0.25rem`). Темна тема — «синька»: глибокий чорнильно-синій
-аркуш і крейдяні лінії. Умовні позначення креслення стають деталями інтерфейсу, а не декором: розмірна лінія з
+креслення: чорне чорнило на теплій кальці. Нейтральні — теплі, з відтінком паперу (hue ≈ 80), а не сірі; робоча
+область — калька з тонкою сіткою (8px і 40px, утиліта `bg-drafting`), на ній — аркуші (картки, хедер) суцільним
+кольором; лінії тонкі (1px), кути майже прямі (`--radius: 0.25rem`). Сайдбар — аркуш чорнила: теплий графіт
+з крейдяними пунктами (у темній темі — на сходинку темніший за дошку); окремого відтінку оболонка не має, тож
+індиго основної дії лишається єдиним насиченим кольором на екрані. Темна тема — графітова креслярська дошка: теплий майже чорний, структуру тримають
+лінії-шви, а не тіні. Умовні позначення креслення стають деталями інтерфейсу, а не декором: розмірна лінія з
 поділками під заголовком сторінки (`DimensionLine`), смуга прогресу — масштабна лінійка з поділкою на кожну задачу,
 порожній стан — план порожньої кімнати з дугою дверей (`EmptyPlan`), знак продукту — фасад будинку тонкою лінією з
 позначкою виконаної задачі. Шрифт — точний гротеск Archivo (заголовки й знак трохи звужені, як написи в штампі
@@ -46,70 +51,74 @@ mistake») і жаргону. Працюють за робочим столом 
 
 | Токен | Для чого | Світла | Темна | Клас |
 |---|---|---|---|---|
-| `background` / `foreground` | тло робочої області («калька», під сіткою `bg-drafting`) й основний текст («чорнило») | `oklch(97.4% 0.005 247)` / `oklch(23% 0.035 258)` | `oklch(21% 0.042 254)` / `oklch(95.5% 0.012 240)` | `bg-background`, `text-foreground` |
-| `card` / `card-foreground` | аркуші: картки, таблиці, хедер, поля | `oklch(99.7% 0.0015 247)` / як `foreground` | `oklch(24.5% 0.045 254)` / як `foreground` | `bg-card`, `text-card-foreground` |
-| `popover` / `popover-foreground` | список вибору, меню, панель підтвердження | як `card` / як `foreground` | `oklch(27.5% 0.046 254)` / як `foreground` | `bg-popover`, `text-popover-foreground` |
+| `background` / `foreground` | тло робочої області («калька», під сіткою `bg-drafting`) й основний текст («чорнило») | `oklch(96.6% 0.011 85)` / `oklch(21% 0.012 65)` | `oklch(20.5% 0.005 75)` / `oklch(94% 0.008 85)` | `bg-background`, `text-foreground` |
+| `card` / `card-foreground` | аркуші: картки, таблиці, хедер, поля | `oklch(99.4% 0.004 85)` / як `foreground` | `oklch(23.5% 0.006 75)` / як `foreground` | `bg-card`, `text-card-foreground` |
+| `popover` / `popover-foreground` | список вибору, меню, панель підтвердження | як `card` / як `foreground` | `oklch(26.5% 0.007 75)` / як `foreground` | `bg-popover`, `text-popover-foreground` |
 | `primary` / `primary-foreground` | **лише** основна дія екрана (одна на екран) | `oklch(48% 0.205 272)` / `oklch(99.5% 0 0)` | `oklch(75% 0.135 278)` / як `background` | `bg-primary`, `text-primary-foreground` |
-| `secondary` / `secondary-foreground` | другорядна дія («Launch» у рядку, «Cancel») | `oklch(95.4% 0.007 248)` / як `foreground` | `oklch(30% 0.045 254)` / як `foreground` | `bg-secondary`, `text-secondary-foreground` |
-| `muted` / `muted-foreground` | наведення на рядок, статус «to do» (сірий, PM), підписи, допоміжний текст | як `secondary` / `oklch(46.5% 0.03 254)` | як `secondary` / `oklch(77% 0.03 245)` | `bg-muted`, `text-muted-foreground` |
-| `accent` / `accent-foreground` | нейтральне виділення: вибраний пункт списку, наведення | `oklch(93.6% 0.009 248)` / як `foreground` | `oklch(32.5% 0.047 254)` / як `foreground` | `bg-accent`, `text-accent-foreground` |
+| `secondary` / `secondary-foreground` | другорядна дія («Launch» у рядку, «Cancel») | `oklch(94.2% 0.01 82)` / як `foreground` | `oklch(28.5% 0.007 75)` / як `foreground` | `bg-secondary`, `text-secondary-foreground` |
+| `muted` / `muted-foreground` | наведення на рядок, статус «to do» (сірий, PM), підписи, допоміжний текст | як `secondary` / `oklch(45% 0.018 70)` | як `secondary` / `oklch(76% 0.012 80)` | `bg-muted`, `text-muted-foreground` |
+| `accent` / `accent-foreground` | нейтральне виділення: вибраний пункт списку, наведення; поточний пункт навігації на телефоні | `oklch(92.4% 0.013 82)` / як `foreground` | `oklch(31% 0.008 75)` / як `foreground` | `bg-accent`, `text-accent-foreground` |
 | `destructive` / `destructive-soft` | текст помилки / тло повідомлення про помилку | `oklch(50.5% 0.19 27.5)` / `oklch(97.1% 0.013 17.4)` | `oklch(72% 0.16 22)` / `oklch(31% 0.07 25)` | `text-destructive`, `bg-destructive-soft` |
-| `border` | межі аркушів, розділювачі рядків, розмірна лінія | `oklch(89.8% 0.011 250)` | `oklch(36% 0.05 252)` | `border-border`, `divide-border` |
-| `input` | межа поля вводу; поділки розмірної лінії; лінії `EmptyPlan` | `oklch(63% 0.025 252)` | `oklch(60% 0.045 248)` | `border-input`, `text-input` |
+| `border` | межі аркушів, розділювачі рядків, розмірна лінія | `oklch(88.5% 0.014 80)` | `oklch(34% 0.008 75)` | `border-border`, `divide-border` |
+| `input` | межа поля вводу; поділки розмірної лінії; лінії `EmptyPlan` | `oklch(62% 0.02 75)` | `oklch(58% 0.012 78)` | `border-input`, `text-input` |
 | `destructive-foreground` | текст на суцільній кнопці видалення (`Button` `destructive`) | `oklch(100% 0 0)` | як `background` | `text-destructive-foreground` |
-| `ring` | кільце фокусу — завжди видиме (PM), нейтральне | як `foreground` | `oklch(70% 0.06 245)` (приглушений, щоб кільце не сліпило на темному) | `ring-ring`, `outline-ring` |
-| `sidebar` / `sidebar-foreground` | бічна навігація (аркуш поверх кальки) / її пункти | як `card` / `oklch(38% 0.035 256)` | `oklch(19% 0.04 254)` / `oklch(86% 0.02 242)` | `bg-sidebar`, `text-sidebar-foreground` |
-| `sidebar-accent` / `-foreground` | поточний пункт навігації (нейтральний, + `font-semibold` і лінія чорнилом по краю) | `oklch(95% 0.009 248)` / як `foreground` | `oklch(29% 0.047 254)` / як `foreground` | `bg-sidebar-accent`, `text-sidebar-accent-foreground` |
-| `sidebar-border` | межа сайдбару | як `border` | `oklch(31% 0.047 253)` | `border-sidebar-border` |
+| `ring` | кільце фокусу — завжди видиме (PM), нейтральне | як `foreground` | `oklch(72% 0.02 80)` (приглушений, щоб кільце не сліпило на темному) | `ring-ring`, `outline-ring` |
+| `sidebar` / `sidebar-foreground` | бічна навігація (аркуш чорнила, теплий графіт) / її пункти й знак продукту | `oklch(22% 0.011 68)` / `oklch(84% 0.012 80)` | `oklch(16.5% 0.005 75)` / `oklch(80% 0.012 80)` | `bg-sidebar`, `text-sidebar-foreground` |
+| `sidebar-accent` / `-foreground` | поточний пункт і наведення в сайдбарі (+ `font-semibold` і лінія кольору паперу по краю) | `oklch(30% 0.012 70)` / `oklch(97.5% 0.008 85)` | `oklch(26% 0.008 75)` / `oklch(96% 0.008 85)` | `bg-sidebar-accent`, `text-sidebar-accent-foreground` |
+| `sidebar-ring` | кільце фокусу в сайдбарі (утиліта `rail` підміняє `--ring`): чорнильне кільце на графіті не видно | `oklch(92% 0.03 85)` | `oklch(85% 0.04 85)` | `rail` на `<aside>` |
+| `sidebar-border` | лінія під знаком продукту в сайдбарі (правої межі немає: темний аркуш відділяє себе сам) | `oklch(31% 0.012 70)` | `oklch(25% 0.007 75)` | `border-sidebar-border` |
 | `status-progress` / `-foreground` | статус рану «in progress» (синій) | `oklch(96.4% 0.02 240)` / `oklch(46% 0.155 245)` | `oklch(32% 0.075 248)` / `oklch(83% 0.1 248)` | `bg-status-progress`, `text-status-progress-foreground` |
 | `status-done` / `-foreground` | статус рану «completed», задачі «done» (зелений) | `oklch(97.6% 0.022 155.8)` / `oklch(44.8% 0.119 151.3)` | `oklch(31% 0.06 158)` / `oklch(85% 0.13 155)` | `bg-status-done`, `text-status-done-foreground` |
 | `status-draft` / `-foreground` | позначка «Unpublished changes» — теплий жовтий (PM) | `oklch(97.3% 0.05 95)` / `oklch(47.3% 0.137 46.2)` | `oklch(34% 0.07 72)` / `oklch(89% 0.14 92)` | `bg-status-draft`, `text-status-draft-foreground` |
 | `warning` / `warning-foreground` | незворотна дія («Confirm» для «Mark as done» останньої обов'язкової задачі) — помітно інший колір-попередження, завжди з підтвердженням «This cannot be undone» (PM) | `oklch(55.3% 0.195 38.4)` / `oklch(100% 0 0)` | `oklch(77% 0.17 58)` / як `background` | `bg-warning`, `text-warning-foreground` |
 | `success` / `success-foreground` | суцільна позначка «виконано» | `oklch(52.7% 0.154 150.1)` / `oklch(100% 0 0)` | `oklch(74% 0.16 152)` / як `background` | `bg-success`, `text-success-foreground` |
-| `track` | тло смуги прогресу; заповнення — кольором статусу: `status-progress-foreground` (in progress) чи `status-done-foreground` (completed) | `oklch(91.5% 0.01 250)` | `oklch(34% 0.05 252)` | `bg-track` |
+| `track` | тло смуги прогресу; заповнення — кольором статусу: `status-progress-foreground` (in progress) чи `status-done-foreground` (completed) | `oklch(91% 0.012 80)` | `oklch(32% 0.008 75)` | `bg-track` |
 
 Декоративні токени (не для тексту, контраст не нормується): `grid` / `grid-strong` — дрібна (8px) і основна (40px)
-лінії кальки в `bg-drafting` (світла `oklch(45% 0.06 252 / 0.05)` / `/ 0.095`, темна `oklch(88% 0.04 240 / 0.04)` /
-`/ 0.08`; класи `bg-grid`, `bg-grid-strong`); `skeleton`/`skeleton-shine` — завантаження (`.skeleton`); `shadow-ink` —
+лінії кальки в `bg-drafting` (світла `oklch(40% 0.03 70 / 0.06)` / `/ 0.11`, темна `oklch(90% 0.01 85 / 0.035)` /
+`/ 0.07`; класи `bg-grid`, `bg-grid-strong`); `skeleton`/`skeleton-shine` — завантаження (`.skeleton`); `shadow-ink` —
 колір тіней `shadow-card` і `shadow-float` (розділ 4).
 
 ### Контраст
 
 Пораховано WCAG 2.x для значень вище (OKLCH → sRGB, вивід скрипта — в описі PR); на зібраних сторінках у
 браузері — теж ≥ 4.5 для всього тексту в обох темах. Сітка кальки під текстом не лежить: текст — на аркушах (`card`)
-або на `background`, де лінії сітки мають прозорість ≤ 0.095 і контрасту не змінюють. Темна тема: поверхні йдуть
-сходинками `sidebar` < `background` < `card` < `popover`, межі карток і поля помітні, тіні в темній не потрібні —
+або на `background`, де лінії сітки мають прозорість ≤ 0.11 і контрасту не змінюють. Темна тема: поверхні йдуть
+сходинками `background` < `card` < `popover` (сайдбар — окремий аркуш, темніший за дошку), межі карток і поля помітні, тіні в темній не потрібні —
 структуру тримають межі.
 
 | Пара | Світла | Темна | Норма |
 |---|---|---|---|
-| `foreground` на `background` | 15.68 | 15.57 | ≥ 4.5 |
-| `muted-foreground` на `background` | 6.46 | 8.58 | ≥ 4.5 |
-| `muted-foreground` на `card` | 6.90 | 7.86 | ≥ 4.5 |
-| `muted-foreground` на `muted` | 6.09 | 6.60 | ≥ 4.5 |
-| `muted-foreground` на `accent` | 5.77 | 6.02 | ≥ 4.5 |
-| `card-foreground` на `card` | 16.75 | 14.26 | ≥ 4.5 |
-| `primary-foreground` на `primary` | 6.91 | 7.73 | ≥ 4.5 |
-| `primary` на `card` (межа основної кнопки) | 6.95 | 7.08 | ≥ 3 |
-| `secondary-foreground` на `secondary` | 14.79 | 11.97 | ≥ 4.5 |
-| `accent-foreground` на `accent` | 14.01 | 10.93 | ≥ 4.5 |
-| `sidebar-accent-foreground` на `sidebar-accent` | 14.62 | 12.40 | ≥ 4.5 |
+| `foreground` на `background` | 16.08 | 15.03 | ≥ 4.5 |
+| `muted-foreground` на `background` | 6.76 | 8.34 | ≥ 4.5 |
+| `muted-foreground` на `card` | 7.33 | 7.76 | ≥ 4.5 |
+| `muted-foreground` на `muted` | 6.29 | 6.69 | ≥ 4.5 |
+| `muted-foreground` на `accent` | 5.96 | 6.13 | ≥ 4.5 |
+| `card-foreground` на `card` | 17.44 | 13.99 | ≥ 4.5 |
+| `primary-foreground` на `primary` | 6.91 | 7.81 | ≥ 4.5 |
+| `primary` на `card` (межа основної кнопки) | 6.89 | 7.27 | ≥ 3 |
+| `secondary-foreground` на `secondary` | 14.97 | 12.04 | ≥ 4.5 |
+| `accent-foreground` на `accent` | 14.17 | 11.04 | ≥ 4.5 |
+| `sidebar-accent-foreground` на `sidebar-accent` | 12.71 | 13.84 | ≥ 4.5 |
+| `sidebar-foreground` на `sidebar-accent` (наведення) | 8.36 | 8.32 | ≥ 4.5 |
 | `status-draft-foreground` на `status-draft` | 6.59 | 8.56 | ≥ 4.5 |
-| `warning-foreground` на `warning` | 5.23 | 8.06 | ≥ 4.5 |
-| `warning` на `card` (межа кнопки) | 5.19 | 7.38 | ≥ 3 |
-| `sidebar-foreground` на `sidebar` | 9.92 | 12.10 | ≥ 4.5 |
-| `destructive` на `card` | 6.43 | 6.09 | ≥ 4.5 |
+| `warning-foreground` на `warning` | 5.23 | 8.15 | ≥ 4.5 |
+| `warning` на `card` (межа кнопки) | 5.14 | 7.59 | ≥ 3 |
+| `sidebar-foreground` на `sidebar` | 10.60 | 10.31 | ≥ 4.5 |
+| `destructive` на `card` | 6.37 | 6.26 | ≥ 4.5 |
 | `destructive` на `destructive-soft` | 5.93 | 5.09 | ≥ 4.5 |
-| `destructive-foreground` на `destructive` | 6.48 | 6.65 | ≥ 4.5 |
+| `destructive-foreground` на `destructive` | 6.48 | 6.73 | ≥ 4.5 |
 | `status-progress-foreground` на `status-progress` | 6.19 | 7.50 | ≥ 4.5 |
 | `status-done-foreground` на `status-done` | 6.67 | 8.52 | ≥ 4.5 |
-| `success-foreground` на `success` | 4.94 | 8.19 | ≥ 4.5 |
-| `input` на `card` | 3.46 | 4.13 | ≥ 3 |
-| `input` на `background` | 3.24 | 4.51 | ≥ 3 |
-| `ring` на `background` | 15.68 | 6.68 | ≥ 3 |
-| `ring` на `card` | 16.75 | 6.12 | ≥ 3 |
-| прогрес «in progress» на `track` | 5.33 | 6.95 | ≥ 3 |
-| прогрес «completed» на `track` | 5.52 | 7.80 | ≥ 3 |
+| `success-foreground` на `success` | 4.94 | 8.28 | ≥ 4.5 |
+| `input` на `card` | 3.59 | 3.89 | ≥ 3 |
+| `input` на `background` | 3.31 | 4.18 | ≥ 3 |
+| `ring` на `background` | 16.08 | 7.22 | ≥ 3 |
+| `ring` на `card` | 17.44 | 6.72 | ≥ 3 |
+| `sidebar-ring` на `sidebar` | 13.68 | 12.18 | ≥ 3 |
+| `sidebar-ring` на `sidebar-accent` | 10.78 | 9.83 | ≥ 3 |
+| прогрес «in progress» на `track` | 5.24 | 7.52 | ≥ 3 |
+| прогрес «completed» на `track` | 5.43 | 8.43 | ≥ 3 |
 
 ## 3. Типографіка
 
@@ -135,7 +144,8 @@ mistake») і жаргону. Працюють за робочим столом 
 
 ## 4. Каркас, відступи й радіуси
 
-- **Каркас** (`AppShell`): сайдбар `w-60` зліва (`bg-sidebar`, `border-r`; знак продукту `Brand` — фасад будинку
+- **Каркас** (`AppShell`): сайдбар `w-60` зліва (`rail bg-sidebar text-sidebar-foreground` — аркуш чорнила без межі,
+  `rail` дає світле кільце фокусу; знак продукту `Brand` — фасад будинку
   тонкою лінією (`currentColor`, 20px, `aria-hidden`) і назва «Property Workflows» звуженим гротеском, без
   іконки-плашки, зверху у висоті хедера; під ним навігація) + колонка контенту на кальці (`bg-drafting`): хедер `h-14` (`bg-card`, `border-b`, sticky; хлібні крихти зліва,
   справа меню акаунта — іконка акаунта, email і роль на одній ghost-кнопці (видно й без відкриття), у меню — «Signed in
@@ -153,15 +163,16 @@ mistake») і жаргону. Працюють за робочим столом 
   одноразовий момент руху при відкритті (класи `login-rise` і `run-*` у `globals.css`): форма й картка з'являються
   (прозорість + 8px угору, 600 мс, ease-out), смуга прикладу заповнюється, три задачі по черзі змінюють «to do» на
   «done». Лише при `prefers-reduced-motion: no-preference`; інакше — одразу кінцевий стан. На вужчому екрані — лише
-  форма. Іконка вкладки — `src/app/icon.svg`: той самий знак (фасад + позначка) світлими лініями на аркуші кольору
-  чорнила (`--foreground`), не стандартна іконка Next.js.
+  форма. Іконка вкладки — `src/app/icon.svg`: той самий знак (фасад + позначка) лініями кольору паперу на аркуші
+  чорнила сайдбару (`--sidebar`), не стандартна іконка Next.js.
 - **Заголовок сторінки** (`PageHeader`): `h1` + бейдж статусу поруч + опис під ним; основна дія — праворуч; під
   усім — розмірна лінія (`DimensionLine`: `h-px bg-border` з поділками `bg-input` 7px на кінцях, `aria-hidden`) —
   межа між заголовком і вмістом. На сторінці
   рану опис — рядок метаданих через «·»: шаблон, версія, «Run manager …», «Launched …»; під ним одна картка прогресу.
-- **Навігація:** пункти `h-9`, `rounded-sm`, іконка 16px + текст (іконок без підпису немає, PM); поточний —
-  нейтральний `bg-sidebar-accent text-sidebar-accent-foreground`, лінія чорнилом `bg-foreground` 2px по краю (у
-  сайдбарі — ліворуч, у рядку навігації на телефоні — знизу) і `aria-current="page"`. Лише наявні сторінки.
+- **Навігація:** пункти `h-9`, `rounded-sm`, іконка 16px + текст (іконок без підпису немає, PM); поточний пункт має
+  `aria-current="page"` і `font-semibold`. У сайдбарі (аркуш чорнила) — `bg-sidebar-accent text-sidebar-accent-foreground`
+  і лінія кольору паперу 2px ліворуч; у рядку навігації на телефоні (на світлому хедері) — нейтральний
+  `bg-accent text-accent-foreground` і лінія чорнилом `bg-foreground` 2px знизу. Лише наявні сторінки.
 - **Відступи:** картка-зведення — `p-4`; картка з формою — `p-5`; шапка картки з таблицею — `px-5 py-3` з `border-b`;
   перша й остання колонки таблиці — `pl-5`/`pr-5`; між полем і підписом — `gap-1.5`; між полями — `gap-4`.
 - **Радіуси** (креслення — майже прямі кути): `--radius: 0.25rem`; кнопки, поля — `rounded-md` (3.2px); пункти

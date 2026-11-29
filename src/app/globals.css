@@ -8,27 +8,27 @@
 /* Токени дизайн-системи — DESIGN.md, розділ 2. Тема — вибір «Theme» (System / Light / Dark), класу .dark немає. */
 :root {
   color-scheme: light;
-  /* «Креслення»: чорнило на кальці. Нейтральні — холодні, відтінок чорнила (hue ≈ 250). */
-  --background: oklch(97.4% 0.005 247);
-  --foreground: oklch(23% 0.035 258);
-  --card: oklch(99.7% 0.0015 247);
-  --card-foreground: oklch(23% 0.035 258);
-  --popover: oklch(99.7% 0.0015 247);
-  --popover-foreground: oklch(23% 0.035 258);
+  /* «Креслення»: чорне чорнило на теплій кальці (hue ≈ 80); сайдбар — суцільне чорнило (теплий графіт). */
+  --background: oklch(96.6% 0.011 85);
+  --foreground: oklch(21% 0.012 65);
+  --card: oklch(99.4% 0.004 85);
+  --card-foreground: oklch(21% 0.012 65);
+  --popover: oklch(99.4% 0.004 85);
+  --popover-foreground: oklch(21% 0.012 65);
   --primary: oklch(48% 0.205 272);
   --primary-foreground: oklch(99.5% 0 0);
-  --secondary: oklch(95.4% 0.007 248);
-  --secondary-foreground: oklch(23% 0.035 258);
-  --muted: oklch(95.4% 0.007 248);
-  --muted-foreground: oklch(46.5% 0.03 254);
-  --accent: oklch(93.6% 0.009 248);
-  --accent-foreground: oklch(23% 0.035 258);
+  --secondary: oklch(94.2% 0.01 82);
+  --secondary-foreground: oklch(21% 0.012 65);
+  --muted: oklch(94.2% 0.01 82);
+  --muted-foreground: oklch(45% 0.018 70);
+  --accent: oklch(92.4% 0.013 82);
+  --accent-foreground: oklch(21% 0.012 65);
   --destructive: oklch(50.5% 0.19 27.5);
   --destructive-soft: oklch(97.1% 0.013 17.4);
   --destructive-foreground: oklch(100% 0 0);
-  --border: oklch(89.8% 0.011 250);
-  --input: oklch(63% 0.025 252);
-  --ring: oklch(23% 0.035 258);
+  --border: oklch(88.5% 0.014 80);
+  --input: oklch(62% 0.02 75);
+  --ring: oklch(21% 0.012 65);
   /* Статуси домену: ран «in progress» / «completed», задача «done». */
   --status-progress: oklch(96.4% 0.02 240);
   --status-progress-foreground: oklch(46% 0.155 245);
@@ -41,19 +41,20 @@
   --status-draft-foreground: oklch(47.3% 0.137 46.2);
   --warning: oklch(55.3% 0.195 38.4);
   --warning-foreground: oklch(100% 0 0);
-  --track: oklch(91.5% 0.01 250);
-  /* Бічна навігація — аркуш поверх кальки. */
-  --sidebar: oklch(99.7% 0.0015 247);
-  --sidebar-foreground: oklch(38% 0.035 256);
-  --sidebar-accent: oklch(95% 0.009 248);
-  --sidebar-accent-foreground: oklch(23% 0.035 258);
-  --sidebar-border: oklch(89.8% 0.011 250);
+  --track: oklch(91% 0.012 80);
+  /* Бічна навігація — аркуш чорнила: теплий графіт, крейдяні пункти, власне кільце фокусу. */
+  --sidebar: oklch(22% 0.011 68);
+  --sidebar-foreground: oklch(84% 0.012 80);
+  --sidebar-accent: oklch(30% 0.012 70);
+  --sidebar-accent-foreground: oklch(97.5% 0.008 85);
+  --sidebar-ring: oklch(92% 0.03 85);
+  --sidebar-border: oklch(31% 0.012 70);
   /* Декоративні: сітка кальки (дрібна й основна), скелетон і колір тіней. */
-  --grid: oklch(45% 0.06 252 / 0.05);
-  --grid-strong: oklch(45% 0.06 252 / 0.095);
-  --skeleton: oklch(94% 0.008 248);
-  --skeleton-shine: oklch(97.5% 0.004 248);
-  --shadow-ink: oklch(23% 0.035 258);
+  --grid: oklch(40% 0.03 70 / 0.06);
+  --grid-strong: oklch(40% 0.03 70 / 0.11);
+  --skeleton: oklch(93.5% 0.01 82);
+  --skeleton-shine: oklch(97% 0.006 85);
+  --shadow-ink: oklch(21% 0.012 65);
   --radius: 0.25rem;
 }
 
@@ -61,95 +62,97 @@
    до першого малювання); без скрипта — за системою, якщо не обрано «Light». */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  /* Темна тема — «синька»: глибокий чорнильно-синій аркуш і крейдяні лінії. */
-  --background: oklch(21% 0.042 254);
-  --foreground: oklch(95.5% 0.012 240);
-  --card: oklch(24.5% 0.045 254);
-  --card-foreground: oklch(95.5% 0.012 240);
-  --popover: oklch(27.5% 0.046 254);
-  --popover-foreground: oklch(95.5% 0.012 240);
+  /* Темна тема — графітова креслярська дошка, шви-лінії замість тіней; сайдбар — на сходинку темніший за дошку. */
+  --background: oklch(20.5% 0.005 75);
+  --foreground: oklch(94% 0.008 85);
+  --card: oklch(23.5% 0.006 75);
+  --card-foreground: oklch(94% 0.008 85);
+  --popover: oklch(26.5% 0.007 75);
+  --popover-foreground: oklch(94% 0.008 85);
   --primary: oklch(75% 0.135 278);
-  --primary-foreground: oklch(21% 0.042 254);
-  --secondary: oklch(30% 0.045 254);
-  --secondary-foreground: oklch(95.5% 0.012 240);
-  --muted: oklch(30% 0.045 254);
-  --muted-foreground: oklch(77% 0.03 245);
-  --accent: oklch(32.5% 0.047 254);
-  --accent-foreground: oklch(95.5% 0.012 240);
+  --primary-foreground: oklch(20.5% 0.005 75);
+  --secondary: oklch(28.5% 0.007 75);
+  --secondary-foreground: oklch(94% 0.008 85);
+  --muted: oklch(28.5% 0.007 75);
+  --muted-foreground: oklch(76% 0.012 80);
+  --accent: oklch(31% 0.008 75);
+  --accent-foreground: oklch(94% 0.008 85);
   --destructive: oklch(72% 0.16 22);
   --destructive-soft: oklch(31% 0.07 25);
-  --destructive-foreground: oklch(21% 0.042 254);
-  --border: oklch(36% 0.05 252);
-  --input: oklch(60% 0.045 248);
-  --ring: oklch(70% 0.06 245);
+  --destructive-foreground: oklch(20.5% 0.005 75);
+  --border: oklch(34% 0.008 75);
+  --input: oklch(58% 0.012 78);
+  --ring: oklch(72% 0.02 80);
   --status-progress: oklch(32% 0.075 248);
   --status-progress-foreground: oklch(83% 0.1 248);
   --status-done: oklch(31% 0.06 158);
   --status-done-foreground: oklch(85% 0.13 155);
   --success: oklch(74% 0.16 152);
-  --success-foreground: oklch(21% 0.042 254);
+  --success-foreground: oklch(20.5% 0.005 75);
   --status-draft: oklch(34% 0.07 72);
   --status-draft-foreground: oklch(89% 0.14 92);
   --warning: oklch(77% 0.17 58);
-  --warning-foreground: oklch(21% 0.042 254);
-  --track: oklch(34% 0.05 252);
-  --sidebar: oklch(19% 0.04 254);
-  --sidebar-foreground: oklch(86% 0.02 242);
-  --sidebar-accent: oklch(29% 0.047 254);
-  --sidebar-accent-foreground: oklch(95.5% 0.012 240);
-  --sidebar-border: oklch(31% 0.047 253);
-  --grid: oklch(88% 0.04 240 / 0.04);
-  --grid-strong: oklch(88% 0.04 240 / 0.08);
-  --skeleton: oklch(30% 0.045 254);
-  --skeleton-shine: oklch(34% 0.048 254);
-  --shadow-ink: oklch(8% 0.03 254);
+  --warning-foreground: oklch(20.5% 0.005 75);
+  --track: oklch(32% 0.008 75);
+  --sidebar: oklch(16.5% 0.005 75);
+  --sidebar-foreground: oklch(80% 0.012 80);
+  --sidebar-accent: oklch(26% 0.008 75);
+  --sidebar-accent-foreground: oklch(96% 0.008 85);
+  --sidebar-ring: oklch(85% 0.04 85);
+  --sidebar-border: oklch(25% 0.007 75);
+  --grid: oklch(90% 0.01 85 / 0.035);
+  --grid-strong: oklch(90% 0.01 85 / 0.07);
+  --skeleton: oklch(28.5% 0.007 75);
+  --skeleton-shine: oklch(32% 0.008 75);
+  --shadow-ink: oklch(8% 0.005 75);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-    /* Темна тема — «синька»: глибокий чорнильно-синій аркуш і крейдяні лінії. */
-    --background: oklch(21% 0.042 254);
-    --foreground: oklch(95.5% 0.012 240);
-    --card: oklch(24.5% 0.045 254);
-    --card-foreground: oklch(95.5% 0.012 240);
-    --popover: oklch(27.5% 0.046 254);
-    --popover-foreground: oklch(95.5% 0.012 240);
+    /* Темна тема — графітова креслярська дошка, шви-лінії замість тіней; сайдбар — на сходинку темніший за дошку. */
+    --background: oklch(20.5% 0.005 75);
+    --foreground: oklch(94% 0.008 85);
+    --card: oklch(23.5% 0.006 75);
+    --card-foreground: oklch(94% 0.008 85);
+    --popover: oklch(26.5% 0.007 75);
+    --popover-foreground: oklch(94% 0.008 85);
     --primary: oklch(75% 0.135 278);
-    --primary-foreground: oklch(21% 0.042 254);
-    --secondary: oklch(30% 0.045 254);
-    --secondary-foreground: oklch(95.5% 0.012 240);
-    --muted: oklch(30% 0.045 254);
-    --muted-foreground: oklch(77% 0.03 245);
-    --accent: oklch(32.5% 0.047 254);
-    --accent-foreground: oklch(95.5% 0.012 240);
+    --primary-foreground: oklch(20.5% 0.005 75);
+    --secondary: oklch(28.5% 0.007 75);
+    --secondary-foreground: oklch(94% 0.008 85);
+    --muted: oklch(28.5% 0.007 75);
+    --muted-foreground: oklch(76% 0.012 80);
+    --accent: oklch(31% 0.008 75);
+    --accent-foreground: oklch(94% 0.008 85);
     --destructive: oklch(72% 0.16 22);
     --destructive-soft: oklch(31% 0.07 25);
-    --destructive-foreground: oklch(21% 0.042 254);
-    --border: oklch(36% 0.05 252);
-    --input: oklch(60% 0.045 248);
-    --ring: oklch(70% 0.06 245);
+    --destructive-foreground: oklch(20.5% 0.005 75);
+    --border: oklch(34% 0.008 75);
+    --input: oklch(58% 0.012 78);
+    --ring: oklch(72% 0.02 80);
     --status-progress: oklch(32% 0.075 248);
     --status-progress-foreground: oklch(83% 0.1 248);
     --status-done: oklch(31% 0.06 158);
     --status-done-foreground: oklch(85% 0.13 155);
     --success: oklch(74% 0.16 152);
-    --success-foreground: oklch(21% 0.042 254);
+    --success-foreground: oklch(20.5% 0.005 75);
     --status-draft: oklch(34% 0.07 72);
     --status-draft-foreground: oklch(89% 0.14 92);
     --warning: oklch(77% 0.17 58);
-    --warning-foreground: oklch(21% 0.042 254);
-    --track: oklch(34% 0.05 252);
-    --sidebar: oklch(19% 0.04 254);
-    --sidebar-foreground: oklch(86% 0.02 242);
-    --sidebar-accent: oklch(29% 0.047 254);
-    --sidebar-accent-foreground: oklch(95.5% 0.012 240);
-    --sidebar-border: oklch(31% 0.047 253);
-    --grid: oklch(88% 0.04 240 / 0.04);
-    --grid-strong: oklch(88% 0.04 240 / 0.08);
-    --skeleton: oklch(30% 0.045 254);
-    --skeleton-shine: oklch(34% 0.048 254);
-    --shadow-ink: oklch(8% 0.03 254);
+    --warning-foreground: oklch(20.5% 0.005 75);
+    --track: oklch(32% 0.008 75);
+    --sidebar: oklch(16.5% 0.005 75);
+    --sidebar-foreground: oklch(80% 0.012 80);
+    --sidebar-accent: oklch(26% 0.008 75);
+    --sidebar-accent-foreground: oklch(96% 0.008 85);
+    --sidebar-ring: oklch(85% 0.04 85);
+    --sidebar-border: oklch(25% 0.007 75);
+    --grid: oklch(90% 0.01 85 / 0.035);
+    --grid-strong: oklch(90% 0.01 85 / 0.07);
+    --skeleton: oklch(28.5% 0.007 75);
+    --skeleton-shine: oklch(32% 0.008 75);
+    --shadow-ink: oklch(8% 0.005 75);
   }
 }
 
@@ -190,6 +193,7 @@
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
   --color-grid: var(--grid);
   --color-grid-strong: var(--grid-strong);
 
@@ -267,6 +271,11 @@
     transparent 0 calc(100% / var(--segments, 4) - 2px),
     var(--card) calc(100% / var(--segments, 4) - 2px) calc(100% / var(--segments, 4))
   );
+}
+
+/* Сайдбар кольору чорнила: кільце фокусу світле, інакше воно зливається з тлом. */
+@utility rail {
+  --ring: var(--sidebar-ring);
 }
 
 /* Видимий фокус для клавіатури на всіх інтерактивних елементах; компоненти з @/components/ui (data-slot) мають власне кільце. */
