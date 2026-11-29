@@ -54,7 +54,12 @@ export default async function EditTemplatePage({ params }: PageProps<"/templates
         }
         description={
           template.current_version
-            ? `Current version: ${versionLabel(template.current_version)}. Changes are kept automatically; managers see them after you save.`
+            ? (
+                <>
+                  Current version: <span className="figures">{versionLabel(template.current_version)}</span>. Changes are kept
+                  automatically; managers see them after you save.
+                </>
+              )
             : "Not saved yet. Changes are kept automatically; managers see the template after you save it."
         }
         // key — відбиток робочої копії: будь-яка правка монтує «Save» наново й прибирає застаріле повідомлення.

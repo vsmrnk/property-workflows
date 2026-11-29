@@ -8,30 +8,31 @@
 /* Токени дизайн-системи — DESIGN.md, розділ 2. Тема — вибір «Theme» (System / Light / Dark), класу .dark немає. */
 :root {
   color-scheme: light;
-  --background: oklch(98.4% 0.003 264);
-  --foreground: oklch(21% 0.032 264.7);
-  --card: oklch(100% 0 0);
-  --card-foreground: oklch(21% 0.032 264.7);
-  --popover: oklch(100% 0 0);
-  --popover-foreground: oklch(21% 0.032 264.7);
-  --primary: oklch(51.1% 0.229 276.9);
-  --primary-foreground: oklch(100% 0 0);
-  --secondary: oklch(96.7% 0.003 264.5);
-  --secondary-foreground: oklch(21% 0.032 264.7);
-  --muted: oklch(96.7% 0.003 264.5);
-  --muted-foreground: oklch(46% 0.025 264);
-  --accent: oklch(95.6% 0.004 264.5);
-  --accent-foreground: oklch(21% 0.032 264.7);
+  /* «Креслення»: чорне чорнило на теплій кальці (hue ≈ 80); сайдбар — суцільне чорнило (теплий графіт). */
+  --background: oklch(96.6% 0.011 85);
+  --foreground: oklch(21% 0.012 65);
+  --card: oklch(99.4% 0.004 85);
+  --card-foreground: oklch(21% 0.012 65);
+  --popover: oklch(99.4% 0.004 85);
+  --popover-foreground: oklch(21% 0.012 65);
+  --primary: oklch(48% 0.205 272);
+  --primary-foreground: oklch(99.5% 0 0);
+  --secondary: oklch(94.2% 0.01 82);
+  --secondary-foreground: oklch(21% 0.012 65);
+  --muted: oklch(94.2% 0.01 82);
+  --muted-foreground: oklch(45% 0.018 70);
+  --accent: oklch(92.4% 0.013 82);
+  --accent-foreground: oklch(21% 0.012 65);
   --destructive: oklch(50.5% 0.19 27.5);
   --destructive-soft: oklch(97.1% 0.013 17.4);
   --destructive-foreground: oklch(100% 0 0);
-  --border: oklch(92.8% 0.006 264.5);
-  --input: oklch(64% 0.02 262);
-  --ring: oklch(21% 0.032 264.7);
+  --border: oklch(88.5% 0.014 80);
+  --input: oklch(62% 0.02 75);
+  --ring: oklch(21% 0.012 65);
   /* Статуси домену: ран «in progress» / «completed», задача «done». */
-  --status-progress: oklch(97% 0.014 254.6);
-  --status-progress-foreground: oklch(48.8% 0.217 264.4);
-  --status-done: oklch(98.2% 0.018 155.8);
+  --status-progress: oklch(96.4% 0.02 240);
+  --status-progress-foreground: oklch(46% 0.155 245);
+  --status-done: oklch(97.6% 0.022 155.8);
   --status-done-foreground: oklch(44.8% 0.119 151.3);
   --success: oklch(52.7% 0.154 150.1);
   --success-foreground: oklch(100% 0 0);
@@ -40,107 +41,118 @@
   --status-draft-foreground: oklch(47.3% 0.137 46.2);
   --warning: oklch(55.3% 0.195 38.4);
   --warning-foreground: oklch(100% 0 0);
-  --track: oklch(92.8% 0.006 264.5);
-  /* Бічна навігація. */
-  --sidebar: oklch(100% 0 0);
-  --sidebar-foreground: oklch(37.3% 0.034 259.7);
-  --sidebar-accent: oklch(95.6% 0.004 264.5);
-  --sidebar-accent-foreground: oklch(21% 0.032 264.7);
-  --sidebar-border: oklch(92.8% 0.006 264.5);
-  /* Декоративні: скелетон і колір тіней. */
-  --skeleton: oklch(94.5% 0.004 264.5);
-  --skeleton-shine: oklch(97.5% 0.002 264.5);
-  --shadow-ink: oklch(21% 0.032 264.7);
-  --radius: 0.5rem;
+  --track: oklch(91% 0.012 80);
+  /* Бічна навігація — аркуш чорнила: теплий графіт, крейдяні пункти, власне кільце фокусу. */
+  --sidebar: oklch(22% 0.011 68);
+  --sidebar-foreground: oklch(84% 0.012 80);
+  --sidebar-accent: oklch(30% 0.012 70);
+  --sidebar-accent-foreground: oklch(97.5% 0.008 85);
+  --sidebar-ring: oklch(92% 0.03 85);
+  --sidebar-border: oklch(31% 0.012 70);
+  /* Декоративні: сітка кальки (дрібна й основна), скелетон і колір тіней. */
+  --grid: oklch(40% 0.03 70 / 0.06);
+  --grid-strong: oklch(40% 0.03 70 / 0.11);
+  --skeleton: oklch(93.5% 0.01 82);
+  --skeleton-shine: oklch(97% 0.006 85);
+  --shadow-ink: oklch(21% 0.012 65);
+  --radius: 0.25rem;
 }
 
 /* Темна тема (DESIGN.md, розділ 2): обрана «Dark» — data-theme="dark" на <html> (скрипт src/lib/theme.ts ставить його
    до першого малювання); без скрипта — за системою, якщо не обрано «Light». */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --background: oklch(16% 0.013 264);
-  --foreground: oklch(96.7% 0.003 264.5);
-  --card: oklch(20.5% 0.016 264);
-  --card-foreground: oklch(96.7% 0.003 264.5);
-  --popover: oklch(23% 0.017 264);
-  --popover-foreground: oklch(96.7% 0.003 264.5);
-  --primary: oklch(67.3% 0.182 276.9);
-  --primary-foreground: oklch(16% 0.013 264);
-  --secondary: oklch(27% 0.017 264);
-  --secondary-foreground: oklch(96.7% 0.003 264.5);
-  --muted: oklch(27% 0.017 264);
-  --muted-foreground: oklch(74% 0.02 262);
-  --accent: oklch(29% 0.018 264);
-  --accent-foreground: oklch(96.7% 0.003 264.5);
-  --destructive: oklch(71% 0.17 22);
-  --destructive-soft: oklch(28.5% 0.065 25);
-  --destructive-foreground: oklch(16% 0.013 264);
-  --border: oklch(31.5% 0.017 264);
-  --input: oklch(56% 0.02 262);
-  --ring: oklch(62% 0.03 264);
-  --status-progress: oklch(29% 0.065 260);
-  --status-progress-foreground: oklch(80.9% 0.105 251.8);
-  --status-done: oklch(29% 0.055 152);
-  --status-done-foreground: oklch(84.5% 0.13 155);
-  --success: oklch(72.3% 0.17 150);
-  --success-foreground: oklch(16% 0.013 264);
-  --status-draft: oklch(31% 0.065 70);
-  --status-draft-foreground: oklch(87.9% 0.15 91.6);
-  --warning: oklch(75% 0.183 55.9);
-  --warning-foreground: oklch(16% 0.013 264);
-  --track: oklch(31.5% 0.017 264);
-  --sidebar: oklch(14% 0.012 264);
-  --sidebar-foreground: oklch(87% 0.01 260);
-  --sidebar-accent: oklch(27% 0.017 264);
-  --sidebar-accent-foreground: oklch(96.7% 0.003 264.5);
-  --sidebar-border: oklch(27% 0.016 264);
-  --skeleton: oklch(27% 0.017 264);
-  --skeleton-shine: oklch(31% 0.019 264);
-  --shadow-ink: oklch(0% 0 0);
+  /* Темна тема — графітова креслярська дошка, шви-лінії замість тіней; сайдбар — на сходинку темніший за дошку. */
+  --background: oklch(20.5% 0.005 75);
+  --foreground: oklch(94% 0.008 85);
+  --card: oklch(23.5% 0.006 75);
+  --card-foreground: oklch(94% 0.008 85);
+  --popover: oklch(26.5% 0.007 75);
+  --popover-foreground: oklch(94% 0.008 85);
+  --primary: oklch(75% 0.135 278);
+  --primary-foreground: oklch(20.5% 0.005 75);
+  --secondary: oklch(28.5% 0.007 75);
+  --secondary-foreground: oklch(94% 0.008 85);
+  --muted: oklch(28.5% 0.007 75);
+  --muted-foreground: oklch(76% 0.012 80);
+  --accent: oklch(31% 0.008 75);
+  --accent-foreground: oklch(94% 0.008 85);
+  --destructive: oklch(72% 0.16 22);
+  --destructive-soft: oklch(31% 0.07 25);
+  --destructive-foreground: oklch(20.5% 0.005 75);
+  --border: oklch(34% 0.008 75);
+  --input: oklch(58% 0.012 78);
+  --ring: oklch(72% 0.02 80);
+  --status-progress: oklch(32% 0.075 248);
+  --status-progress-foreground: oklch(83% 0.1 248);
+  --status-done: oklch(31% 0.06 158);
+  --status-done-foreground: oklch(85% 0.13 155);
+  --success: oklch(74% 0.16 152);
+  --success-foreground: oklch(20.5% 0.005 75);
+  --status-draft: oklch(34% 0.07 72);
+  --status-draft-foreground: oklch(89% 0.14 92);
+  --warning: oklch(77% 0.17 58);
+  --warning-foreground: oklch(20.5% 0.005 75);
+  --track: oklch(32% 0.008 75);
+  --sidebar: oklch(16.5% 0.005 75);
+  --sidebar-foreground: oklch(80% 0.012 80);
+  --sidebar-accent: oklch(26% 0.008 75);
+  --sidebar-accent-foreground: oklch(96% 0.008 85);
+  --sidebar-ring: oklch(85% 0.04 85);
+  --sidebar-border: oklch(25% 0.007 75);
+  --grid: oklch(90% 0.01 85 / 0.035);
+  --grid-strong: oklch(90% 0.01 85 / 0.07);
+  --skeleton: oklch(28.5% 0.007 75);
+  --skeleton-shine: oklch(32% 0.008 75);
+  --shadow-ink: oklch(8% 0.005 75);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-    --background: oklch(16% 0.013 264);
-    --foreground: oklch(96.7% 0.003 264.5);
-    --card: oklch(20.5% 0.016 264);
-    --card-foreground: oklch(96.7% 0.003 264.5);
-    --popover: oklch(23% 0.017 264);
-    --popover-foreground: oklch(96.7% 0.003 264.5);
-    --primary: oklch(67.3% 0.182 276.9);
-    --primary-foreground: oklch(16% 0.013 264);
-    --secondary: oklch(27% 0.017 264);
-    --secondary-foreground: oklch(96.7% 0.003 264.5);
-    --muted: oklch(27% 0.017 264);
-    --muted-foreground: oklch(74% 0.02 262);
-    --accent: oklch(29% 0.018 264);
-    --accent-foreground: oklch(96.7% 0.003 264.5);
-    --destructive: oklch(71% 0.17 22);
-    --destructive-soft: oklch(28.5% 0.065 25);
-    --destructive-foreground: oklch(16% 0.013 264);
-    --border: oklch(31.5% 0.017 264);
-    --input: oklch(56% 0.02 262);
-    --ring: oklch(62% 0.03 264);
-    --status-progress: oklch(29% 0.065 260);
-    --status-progress-foreground: oklch(80.9% 0.105 251.8);
-    --status-done: oklch(29% 0.055 152);
-    --status-done-foreground: oklch(84.5% 0.13 155);
-    --success: oklch(72.3% 0.17 150);
-    --success-foreground: oklch(16% 0.013 264);
-    --status-draft: oklch(31% 0.065 70);
-    --status-draft-foreground: oklch(87.9% 0.15 91.6);
-    --warning: oklch(75% 0.183 55.9);
-    --warning-foreground: oklch(16% 0.013 264);
-    --track: oklch(31.5% 0.017 264);
-    --sidebar: oklch(14% 0.012 264);
-    --sidebar-foreground: oklch(87% 0.01 260);
-    --sidebar-accent: oklch(27% 0.017 264);
-    --sidebar-accent-foreground: oklch(96.7% 0.003 264.5);
-    --sidebar-border: oklch(27% 0.016 264);
-    --skeleton: oklch(27% 0.017 264);
-    --skeleton-shine: oklch(31% 0.019 264);
-    --shadow-ink: oklch(0% 0 0);
+    /* Темна тема — графітова креслярська дошка, шви-лінії замість тіней; сайдбар — на сходинку темніший за дошку. */
+    --background: oklch(20.5% 0.005 75);
+    --foreground: oklch(94% 0.008 85);
+    --card: oklch(23.5% 0.006 75);
+    --card-foreground: oklch(94% 0.008 85);
+    --popover: oklch(26.5% 0.007 75);
+    --popover-foreground: oklch(94% 0.008 85);
+    --primary: oklch(75% 0.135 278);
+    --primary-foreground: oklch(20.5% 0.005 75);
+    --secondary: oklch(28.5% 0.007 75);
+    --secondary-foreground: oklch(94% 0.008 85);
+    --muted: oklch(28.5% 0.007 75);
+    --muted-foreground: oklch(76% 0.012 80);
+    --accent: oklch(31% 0.008 75);
+    --accent-foreground: oklch(94% 0.008 85);
+    --destructive: oklch(72% 0.16 22);
+    --destructive-soft: oklch(31% 0.07 25);
+    --destructive-foreground: oklch(20.5% 0.005 75);
+    --border: oklch(34% 0.008 75);
+    --input: oklch(58% 0.012 78);
+    --ring: oklch(72% 0.02 80);
+    --status-progress: oklch(32% 0.075 248);
+    --status-progress-foreground: oklch(83% 0.1 248);
+    --status-done: oklch(31% 0.06 158);
+    --status-done-foreground: oklch(85% 0.13 155);
+    --success: oklch(74% 0.16 152);
+    --success-foreground: oklch(20.5% 0.005 75);
+    --status-draft: oklch(34% 0.07 72);
+    --status-draft-foreground: oklch(89% 0.14 92);
+    --warning: oklch(77% 0.17 58);
+    --warning-foreground: oklch(20.5% 0.005 75);
+    --track: oklch(32% 0.008 75);
+    --sidebar: oklch(16.5% 0.005 75);
+    --sidebar-foreground: oklch(80% 0.012 80);
+    --sidebar-accent: oklch(26% 0.008 75);
+    --sidebar-accent-foreground: oklch(96% 0.008 85);
+    --sidebar-ring: oklch(85% 0.04 85);
+    --sidebar-border: oklch(25% 0.007 75);
+    --grid: oklch(90% 0.01 85 / 0.035);
+    --grid-strong: oklch(90% 0.01 85 / 0.07);
+    --skeleton: oklch(28.5% 0.007 75);
+    --skeleton-shine: oklch(32% 0.008 75);
+    --shadow-ink: oklch(8% 0.005 75);
   }
 }
 
@@ -181,15 +193,22 @@
   --color-sidebar-accent: var(--sidebar-accent);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-grid: var(--grid);
+  --color-grid-strong: var(--grid-strong);
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 
   /* Заголовок сторінки: розмір, висота рядка й трекінг разом (DESIGN.md, розділ 3). */
-  --text-title: 1.375rem;
-  --text-title--line-height: 1.3;
-  --text-title--letter-spacing: -0.015em;
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.25;
+  --text-title--letter-spacing: -0.01em;
+  /* Заголовок сторінки входу: одна велика назва дії над формою без картки. */
+  --text-display: 2.25rem;
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.02em;
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -222,6 +241,45 @@
   ::selection {
     @apply bg-ring/25 text-foreground;
   }
+}
+
+/* Калька: дрібна сітка 8px і основна 40px — фон робочої області під аркушами (картками). Лише лінії, без заливок. */
+@utility bg-drafting {
+  background-color: var(--background);
+  background-image:
+    linear-gradient(var(--grid-strong) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:
+    40px 40px,
+    40px 40px,
+    8px 8px,
+    8px 8px;
+  background-position: -1px -1px;
+}
+
+/* Цифри й дати — моноширинним (лічильники, версії, дати, суми): табличні. Розмір не задає (його дає text-*), а
+   font-size-adjust вирівнює висоту малих літер моно з гротеском, щоб цифри не випирали в рядку. */
+@utility figures {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+  font-size-adjust: ex-height 0.5;
+  letter-spacing: -0.02em;
+}
+
+/* Шкала прогресу як масштабна лінійка креслення: поділки між задачами кольором аркуша (--segments — їхня кількість). */
+@utility scale-ticks {
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(100% / var(--segments, 4) - 2px),
+    var(--card) calc(100% / var(--segments, 4) - 2px) calc(100% / var(--segments, 4))
+  );
+}
+
+/* Сайдбар кольору чорнила: кільце фокусу світле, інакше воно зливається з тлом. */
+@utility rail {
+  --ring: var(--sidebar-ring);
 }
 
 /* Видимий фокус для клавіатури на всіх інтерактивних елементах; компоненти з @/components/ui (data-slot) мають власне кільце. */
@@ -257,5 +315,53 @@
   }
   to {
     background-position: -50% 0;
+  }
+}
+
+/* Сторінка входу: один одноразовий момент при відкритті. Форма й приклад рану з'являються (fade + 8px угору),
+   смуга прогресу прикладу заповнюється, виконані задачі по черзі отримують «done». Лише transform/opacity/width,
+   ease-out; без анімації (prefers-reduced-motion: reduce) — одразу кінцевий стан. */
+@media (prefers-reduced-motion: no-preference) {
+  .login-rise {
+    animation: login-rise 600ms cubic-bezier(0.16, 1, 0.3, 1) var(--rise-delay, 0ms) both;
+  }
+  .run-fill {
+    animation: run-fill 900ms cubic-bezier(0.65, 0, 0.35, 1) 450ms both;
+  }
+  .run-tick {
+    animation: run-tick 360ms cubic-bezier(0.16, 1, 0.3, 1) var(--run-delay, 0ms) both;
+  }
+  .run-dim {
+    animation: run-dim 300ms ease-out var(--run-delay, 0ms) both;
+  }
+  .run-untick {
+    animation: run-untick 160ms ease-out var(--run-delay, 0ms) backwards;
+  }
+}
+@keyframes login-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes run-fill {
+  from {
+    width: 0;
+  }
+}
+@keyframes run-tick {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes run-untick {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes run-dim {
+  from {
+    color: var(--foreground);
   }
 }

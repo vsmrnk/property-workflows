@@ -9,7 +9,7 @@ import { TableCell, TableRow } from "@/components/ui/table";
 import { AppShell, Card, Icon, PageHeader, ProgressBar, RequirementTag, RunStatusBadge, TaskStatusBadge } from "../../_components/ui";
 import { MarkDoneButton } from "./mark-done-button";
 import { runDocuments } from "./saved-documents";
-import { TaskSection } from "./task-section";
+import { TASK_ACTION_CELL, TASK_NAME_CELL, TASK_ROW, TASK_STATUS_CELL, TaskSection } from "./task-section";
 import { vendorRun } from "./vendor-run";
 
 // Сторінка рану: прогрес «N of M done» (AC-TASK-05), статус кожної задачі (AC-TASK-08), «Mark as done» лише для
@@ -72,84 +72,94 @@ export default async function RunPage({ params }: PageProps<"/runs/[id]">) {
         titleTestId="case-name"
         badge={<RunStatusBadge status={run.status} />}
         description={
-          <span className="flex flex-wrap items-center gap-2">
-            <Icon name="list" className="size-4" />
-            {run.template_name}
+          // Шаблон, версія, менеджер і дата — один рядок метаданих під назвою, а не три картки-заповнювачі.
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>{run.template_name}</span>
             <span aria-hidden="true">·</span>
-            <span data-testid="run-template-version">{runVersionLabel(run.template_version)}</span>
+            <span className="figures" data-testid="run-template-version">{runVersionLabel(run.template_version)}</span>
+            <span aria-hidden="true">·</span>
+            <span className="min-w-0 truncate">
+              Run manager <span className="text-foreground">{manager}</span>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>Launched <span className="figures">{launched}</span></span>
           </span>
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <Card className="p-4">
-          <p className="mb-2 text-sm text-muted-foreground">Progress</p>
-          <ProgressBar
-            status={run.status}
-            done={done}
-            total={total}
-            label={progressOf(allTasks)}
-            required={countProgress(allTasks.filter((t) => t.required))}
-          />
-        </Card>
-        <Card className="p-4">
-          <p className="text-sm text-muted-foreground">Run manager</p>
-          <p className="mt-2 truncate text-sm font-semibold">{manager}</p>
-        </Card>
-        <Card className="p-4">
-          <p className="text-sm text-muted-foreground">Launched</p>
-          <p className="mt-2 text-sm font-semibold tabular-nums">{launched}</p>
-        </Card>
-      </div>
+      {/* Від xl «Parse a document» і «Saved values» — у правій колонці, що лишається на екрані під час прокручування
+          задач (sticky під хедером, довгий вміст гортається всередині). Хто блоку не бачить (AC-DOCAI-14/15) —
+          одна колонка. */}
+      <div
+        className={cn(
+          "grid items-start gap-6",
+          documents && "xl:grid-cols-[minmax(0,1fr)_24rem] 2xl:grid-cols-[minmax(0,1fr)_28rem]",
+        )}
+      >
+        <div className="flex min-w-0 flex-col gap-6">
+          <Card className="flex flex-col gap-2 p-4">
+            <ProgressBar
+              status={run.status}
+              done={done}
+              total={total}
+              label={progressOf(allTasks)}
+              required={countProgress(allTasks.filter((t) => t.required))}
+            />
+            <p className="text-sm text-muted-foreground">
+              The run completes when every required task is done; optional tasks don&apos;t block it.
+            </p>
+          </Card>
 
-      <p className="-mt-2 text-sm text-muted-foreground">
-        The run completes when every required task is done; optional tasks don&apos;t block it.
-      </p>
-
-      {sections.map((section) => (
-        <TaskSection
-          key={section.key}
-          sectionKey={section.key}
-          name={section.name}
-          secondColumn="Assignee"
-          aside={<span className="text-sm text-muted-foreground tabular-nums">{progressOf(section.tasks)}</span>}
-        >
-          {section.tasks.map((task) => (
-            <TableRow key={task.id} data-testid="run-task">
-              <TableCell className="truncate pl-5">
-                <span className={cn("font-medium", task.status === "done" && "text-muted-foreground line-through decoration-1")}>
-                  {task.name}
-                </span>
-                <span className="mt-0.5 flex items-center gap-1.5 text-sm text-muted-foreground md:hidden">
-                  <Icon name="user" className="size-3.5" />
-                  {emailOf(people, task.assignee_id)}
-                </span>
-              </TableCell>
-              <TableCell className="hidden truncate text-muted-foreground md:table-cell">
-                <span data-testid="task-assignee">{emailOf(people, task.assignee_id)}</span>
-              </TableCell>
-              <TableCell className="hidden sm:table-cell">
-                <RequirementTag required={task.required} />
-              </TableCell>
-              <TableCell>
-                <TaskStatusBadge status={task.status} />
-              </TableCell>
-              <TableCell className="overflow-visible pr-5 text-right">
-                {canMarkDone(task, run, viewer) ? (
-                  <MarkDoneButton
-                    runId={run.id}
-                    taskId={task.id}
-                    taskName={task.name}
-                    confirm={needsConfirmation(task, allTasks)}
-                  />
-                ) : null}
-              </TableCell>
-            </TableRow>
+          {sections.map((section) => (
+            <TaskSection
+              key={section.key}
+              sectionKey={section.key}
+              name={section.name}
+              secondColumn="Assignee"
+              aside={<span className="figures text-sm text-muted-foreground">{progressOf(section.tasks)}</span>}
+            >
+              {section.tasks.map((task) => (
+                <TableRow key={task.id} data-testid="run-task" className={TASK_ROW}>
+                  <TableCell className={TASK_NAME_CELL}>
+                    <span className={cn("font-medium", task.status === "done" && "text-muted-foreground line-through decoration-1")}>
+                      {task.name}
+                    </span>
+                    <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground @2xl:hidden">
+                      <Icon name="user" className="size-3.5 shrink-0" />
+                      <span className="truncate">{emailOf(people, task.assignee_id)}</span>
+                    </span>
+                  </TableCell>
+                  <TableCell className="hidden truncate text-muted-foreground @2xl:table-cell">
+                    <span data-testid="task-assignee">{emailOf(people, task.assignee_id)}</span>
+                  </TableCell>
+                  <TableCell className="hidden sm:table-cell">
+                    <RequirementTag required={task.required} />
+                  </TableCell>
+                  <TableCell className={TASK_STATUS_CELL}>
+                    <TaskStatusBadge status={task.status} />
+                  </TableCell>
+                  <TableCell className={TASK_ACTION_CELL}>
+                    {canMarkDone(task, run, viewer) ? (
+                      <MarkDoneButton
+                        runId={run.id}
+                        taskId={task.id}
+                        taskName={task.name}
+                        confirm={needsConfirmation(task, allTasks)}
+                      />
+                    ) : null}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TaskSection>
           ))}
-        </TaskSection>
-      ))}
+        </div>
 
-      {documents}
+        {documents ? (
+          <div className="flex min-w-0 flex-col gap-6 xl:sticky xl:top-20 xl:max-h-[calc(100svh-6.5rem)] xl:overflow-y-auto">
+            {documents}
+          </div>
+        ) : null}
+      </div>
     </AppShell>
   );
 }

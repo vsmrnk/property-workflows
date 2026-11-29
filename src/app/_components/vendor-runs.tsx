@@ -2,7 +2,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { NO_VENDOR_TASKS } from "@/lib/runs/messages";
 import { yourTasksLabel } from "@/lib/runs/progress";
 import type { createClient } from "@/lib/supabase/server";
-import { AppShell, CLICKABLE_ROW, Card, Icon, PageHeader, RowLink, RunStatusBadge } from "./ui";
+import { AppShell, CLICKABLE_ROW, Card, PageHeader, RowLink, RunStatusBadge } from "./ui";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
@@ -39,7 +39,7 @@ export async function vendorHome({ supabase, email }: { supabase: Client; email:
                   <TableCell>
                     <RunStatusBadge status={run.status} />
                   </TableCell>
-                  <TableCell className="pr-5 tabular-nums" data-testid="your-tasks">
+                  <TableCell className="pr-5 figures" data-testid="your-tasks">
                     {yourTasksLabel(run.my_done, run.my_total)}
                   </TableCell>
                 </TableRow>
@@ -49,9 +49,6 @@ export async function vendorHome({ supabase, email }: { supabase: Client; email:
         </Card>
       ) : (
         <Card className="flex flex-col items-center gap-3 px-6 py-14 text-center">
-          <span className="grid size-10 place-items-center rounded-md bg-accent text-accent-foreground">
-            <Icon name="list" className="size-5" />
-          </span>
           <p className="font-medium" data-testid="vendor-runs-empty">
             {NO_VENDOR_TASKS}
           </p>

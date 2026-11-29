@@ -1,37 +1,54 @@
-import { Check, ChevronLeft, ChevronRight, House, List, LogOut, Plus, User } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, FileUp, Plus, User } from "lucide-react";
 import Link from "next/link";
-import { Fragment, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card as UiCard } from "@/components/ui/card";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { NO_RUNS } from "@/lib/runs/messages";
 import { NOT_ENOUGH_RIGHTS } from "@/lib/templates/format";
 import { requirementLabel } from "@/lib/runs/progress";
 import { cn } from "@/lib/utils";
-import { signOut } from "../login/actions";
-import { ThemeSelect } from "./theme-select";
+import { UserMenu } from "./user-info";
 import { SidebarNav } from "./sidebar-nav";
 
 // Композитні блоки застосунку на компонентах @/components/ui і токенах DESIGN.md: каркас (сайдбар + хедер),
 // заголовок сторінки, бейджі статусів, смуга прогресу. Колір статусу завжди дублюється текстом (не лише колір — a11y).
 
-const ICONS = { logo: House, plus: Plus, check: Check, back: ChevronLeft, user: User, out: LogOut, list: List };
+const ICONS = { plus: Plus, check: Check, back: ChevronLeft, user: User, upload: FileUp };
 
 export function Icon({ name, className = "size-4" }: { name: keyof typeof ICONS; className?: string }) {
   const Glyph = ICONS[name];
   return <Glyph className={className} aria-hidden="true" />;
 }
 
-/** Знак продукту: нейтральний квадрат з іконкою будинку і назва (акцентний колір — лише для основної дії). */
+/**
+ * Знак продукту: фасад будинку тонкою лінією з позначкою виконаної задачі всередині — нерухомість і процес одним
+ * штрихом — і назва звуженим гротеском, як напис у штампі креслення. Колір — чорнило (акцент лише для основної дії).
+ */
 export function Brand() {
   return (
-    <span className="flex items-center gap-2 text-sm font-semibold tracking-tight">
-      <span className="grid size-7 place-items-center rounded-md bg-foreground text-background">
-        <Icon name="logo" className="size-4" />
-      </span>
-      Property Workflows
+    <span className="flex items-center gap-2">
+      <svg viewBox="0 0 20 20" className="size-5 shrink-0" fill="none" stroke="currentColor" aria-hidden="true">
+        <path d="M2.75 9 10 2.75 17.25 9v8.25H2.75Z" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="m6.75 12.25 2.25 2.25 4.25-4.75" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <span className="text-[0.9375rem] font-semibold tracking-tight font-stretch-semi-condensed">Property Workflows</span>
     </span>
+  );
+}
+
+/**
+ * Порожній стан: план порожньої кімнати — стіни, проріз дверей із дугою відчинення і розмірна лінія над ним
+ * (умовні позначення креслення). Декоративний, тож прихований від читача екрана; текст стану поруч.
+ */
+export function EmptyPlan() {
+  return (
+    <svg viewBox="0 0 96 64" className="h-16 w-24 text-input" fill="none" stroke="currentColor" aria-hidden="true">
+      <path d="M8 7h80M8 4v6M88 4v6" strokeWidth="1" />
+      <path d="M56 58H8V16h80v42H74" strokeWidth="2" strokeLinejoin="miter" />
+      <path d="M56 58V40" strokeWidth="1.25" />
+      <path d="M56 40a18 18 0 0 1 18 18" strokeWidth="1" strokeDasharray="2 2.5" />
+    </svg>
   );
 }
 
@@ -40,7 +57,7 @@ export type Crumb = { label: string; href?: string };
 /**
  * Каркас застосунку: сайдбар зліва (знак і навігація), хедер (хлібні крихти, користувач, вихід) і контент.
  * На вузькому екрані сайдбар ховається, навігація переходить у рядок під хедером.
- * email = null — дані користувача ще вантажаться: на їхньому місці скелетон, решта статична.
+ * email = null — сторінка завантаження: у хедері останній відомий користувач цієї вкладки (UserMenu), решта статична.
  */
 export function AppShell({
   email,
@@ -55,11 +72,16 @@ export function AppShell({
   children: ReactNode;
   busy?: boolean;
 }) {
+  // Крихта «назад» на телефоні — найближча попередня з посиланням: у редакторі й версіях батьківська крихта
+  // (назва шаблону) без посилання, і без цього з них не було шляху назад.
+  const before = crumbs.slice(0, -1);
+  const linked = before.findLastIndex((c) => c.href);
+  const back = crumbs.length === 1 ? 0 : linked >= 0 ? linked : crumbs.length - 2;
   return (
     <div className="flex min-h-svh">
-      <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">
+      <aside className="rail sticky top-0 hidden h-svh w-60 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex">
         <div className="flex h-14 items-center border-b border-sidebar-border px-4">
-          <Link href="/" className="rounded-md">
+          <Link href="/" className="rounded-sm text-sidebar-accent-foreground">
             <Brand />
           </Link>
         </div>
@@ -68,63 +90,43 @@ export function AppShell({
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col bg-drafting">
         <header className="sticky top-0 z-10 border-b border-border bg-card">
           <div className="flex h-14 items-center gap-3 px-4 sm:px-6 lg:px-8">
-            <Link href="/" className="rounded-md md:hidden" aria-label="Property Workflows">
-              <span className="grid size-7 place-items-center rounded-md bg-foreground text-background">
-                <Icon name="logo" className="size-4" />
-              </span>
-            </Link>
             <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
               <ol className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                {crumbs.map((c, i) => (
-                  <Fragment key={`${c.label}-${i}`}>
-                    {i > 0 ? <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" /> : null}
-                    <li className={cn("truncate", i === crumbs.length - 1 && "font-medium text-foreground")}>
-                      {c.href && i < crumbs.length - 1 ? (
-                        <Link href={c.href} className="rounded-sm hover:text-foreground">
-                          {c.label}
+                {/* На телефоні — лише батьківська крихта як «‹ Runs»: поточна сторінка й так у заголовку h1, а повний
+                    ланцюжок поруч із меню акаунта обрізався до кількох літер. */}
+                {crumbs.map((c, i) => {
+                  const last = i === crumbs.length - 1;
+                  const parent = i === back;
+                  return (
+                    <li
+                      key={`${c.label}-${i}`}
+                      className={cn(
+                        "flex min-w-0 items-center gap-1.5",
+                        last && "font-medium text-foreground",
+                        !parent && "max-sm:hidden",
+                      )}
+                    >
+                      {i > 0 ? <ChevronRight className="size-3.5 shrink-0 max-sm:hidden" aria-hidden="true" /> : null}
+                      {c.href && !last ? (
+                        <Link href={c.href} className="flex min-w-0 items-center gap-1 rounded-sm hover:text-foreground">
+                          <ChevronLeft className="size-4 shrink-0 sm:hidden" aria-hidden="true" />
+                          <span className="truncate">{c.label}</span>
                         </Link>
                       ) : (
-                        <span aria-current={i === crumbs.length - 1 ? "page" : undefined}>{c.label}</span>
+                        <span className="truncate" aria-current={last ? "page" : undefined}>
+                          {c.label}
+                        </span>
                       )}
                     </li>
-                  </Fragment>
-                ))}
+                  );
+                })}
               </ol>
             </nav>
-            <div className="flex items-center gap-3">
-              <span className="hidden min-w-0 items-center gap-2 text-sm text-muted-foreground sm:flex">
-                <Icon name="user" />
-                {email === null ? (
-                  <span className="skeleton h-3.5 w-40" />
-                ) : (
-                  <>
-                    <Tooltip>
-                      <TooltipTrigger
-                        render={<span tabIndex={0} />}
-                        className="max-w-56 truncate rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        data-testid="user-email"
-                      >
-                        {email}
-                      </TooltipTrigger>
-                      <TooltipContent side="bottom">{email}</TooltipContent>
-                    </Tooltip>
-                    <Badge variant="outline" data-testid="user-role">
-                      {role ?? "—"}
-                    </Badge>
-                  </>
-                )}
-              </span>
-              <ThemeSelect />
-              <form action={signOut}>
-                <Button type="submit" variant="ghost" size="sm">
-                  <Icon name="out" />
-                  Sign out
-                </Button>
-              </form>
-            </div>
+            {/* Праворуч — одне меню акаунта: email, роль, вибір «Theme» і вихід. */}
+            <UserMenu email={email} role={role} />
           </div>
           <div className="border-t border-border px-4 py-2 md:hidden">
             <SidebarNav orientation="horizontal" role={role} />
@@ -135,8 +137,9 @@ export function AppShell({
             Loading…
           </p>
         ) : null}
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8" aria-busy={busy || undefined}>
-          <div className="flex w-full flex-col gap-6">{children}</div>
+        {/* Контент тягнеться до низу вікна: панель дій форми (mt-auto) стоїть унизу й на короткій сторінці. */}
+        <main className="flex flex-1 flex-col px-4 py-6 sm:px-6 lg:px-8" aria-busy={busy || undefined}>
+          <div className="flex w-full flex-1 flex-col gap-6">{children}</div>
         </main>
       </div>
     </div>
@@ -158,18 +161,34 @@ export function PageHeader({
   titleTestId?: string;
 }) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-title font-semibold" data-testid={titleTestId}>
-            {title}
-          </h1>
-          {badge}
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-title font-semibold font-stretch-semi-condensed" data-testid={titleTestId}>
+              {title}
+            </h1>
+            {badge}
+          </div>
+          {description ? <div className="mt-1 text-sm text-muted-foreground">{description}</div> : null}
         </div>
-        {description ? <div className="mt-1 text-sm text-muted-foreground">{description}</div> : null}
+        {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
       </div>
-      {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
+      <DimensionLine />
     </div>
+  );
+}
+
+/** Розмірна лінія креслення: тонка лінія з поділками на кінцях — межа між заголовком сторінки і її вмістом. */
+export function DimensionLine({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        "relative h-px bg-border before:absolute before:-top-[3px] before:left-0 before:h-[7px] before:w-px before:bg-input after:absolute after:-top-[3px] after:right-0 after:h-[7px] after:w-px after:bg-input",
+        className,
+      )}
+    />
   );
 }
 
@@ -211,6 +230,33 @@ export function Card({ children, className, ...rest }: { children: ReactNode; cl
 }
 
 /**
+ * «Не знайдено» — одна картка для рану, шаблону й невідомої адреси: посилання назад над нею, назва (h1) і пояснення.
+ */
+export function NotFoundState({
+  title,
+  description,
+  back,
+  titleTestId,
+}: {
+  title: string;
+  description: string;
+  back: { href: string; label: string };
+  titleTestId?: string;
+}) {
+  return (
+    <>
+      <BackLink href={back.href}>{back.label}</BackLink>
+      <Card className="flex flex-col items-center gap-2 px-6 py-14 text-center">
+        <h1 className="text-title font-semibold font-stretch-semi-condensed" data-testid={titleTestId}>
+          {title}
+        </h1>
+        <p className="max-w-sm text-sm text-muted-foreground">{description}</p>
+      </Card>
+    </>
+  );
+}
+
+/**
  * Відмова на сторінці (AC-EDITOR-07, AC-DSYS-02): «Not enough rights» і «Back to templates» у тому самому каркасі,
  * без жодних даних. Сторінка, що її показує, не робить запитів до даних, яких роль не бачить.
  */
@@ -221,7 +267,7 @@ export function AccessDenied({ role = null }: { role?: string | null } = {}) {
   return (
     <Card className="flex flex-col items-center gap-3 px-6 py-14 text-center">
       <div data-testid="access-denied" className="contents">
-        <h1 className="text-title font-semibold">{NOT_ENOUGH_RIGHTS}</h1>
+        <h1 className="text-title font-semibold font-stretch-semi-condensed">{NOT_ENOUGH_RIGHTS}</h1>
         <Link href={back.href} className={buttonVariants({ variant: "link" })}>
           {back.label}
         </Link>
@@ -234,10 +280,8 @@ export function AccessDenied({ role = null }: { role?: string | null } = {}) {
 export function RunsEmpty() {
   return (
     <Card className="flex flex-col items-center gap-3 px-6 py-14 text-center">
+      <EmptyPlan />
       <div data-testid="runs-empty" className="contents">
-        <span className="grid size-10 place-items-center rounded-md bg-accent text-accent-foreground">
-          <Icon name="list" className="size-5" />
-        </span>
         <p className="font-medium">{NO_RUNS}</p>
         <Link href="/runs/new" className={buttonVariants({ variant: "link" })}>
           Launch a template
@@ -256,7 +300,6 @@ export function RunStatusBadge({ status }: { status: string }) {
   const s = RUN_STATUS[status];
   return (
     <Badge variant={s?.variant ?? "muted"} data-testid="run-status">
-      <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
       {s?.label ?? status}
     </Badge>
   );
@@ -293,19 +336,22 @@ export function ProgressBar({
   const pct = total === 0 ? 0 : Math.round((done / total) * 100);
   // Заповнення — кольором статусу: «completed» зелений, інакше «in progress» синій (Вигляд і тон, AC-DSYS-01).
   const complete = status ? status === "completed" : total > 0 && done === total;
+  // Смуга — масштабна лінійка: поділка на кожну задачу (до 24), інакше — чверті.
+  const segments = total > 0 && total <= 24 ? total : 4;
   return (
-    <div className="flex min-w-28 flex-col gap-1.5">
-      <span className={cn("text-sm tabular-nums", compact ? "font-medium" : "font-semibold")} data-testid="run-progress">
+    <div className="flex min-w-24 flex-col gap-1.5">
+      <span className={cn("figures text-sm", compact ? "font-medium" : "font-semibold")} data-testid="run-progress">
         {label}
       </span>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-valuetext={label} aria-label={label}>
+      <div className="relative h-2 w-full overflow-hidden rounded-xs bg-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-valuetext={label} aria-label={label}>
         <div
-          className={cn("h-full rounded-full transition-[width] duration-500", complete ? "bg-status-done-foreground" : "bg-status-progress-foreground")}
+          className={cn("h-full transition-[width] duration-500", complete ? "bg-status-done-foreground" : "bg-status-progress-foreground")}
           style={{ width: `${pct}%` }}
         />
+        <span aria-hidden="true" className="scale-ticks absolute inset-0" style={{ "--segments": segments } as CSSProperties} />
       </div>
       {required ? (
-        <span className="text-sm text-muted-foreground tabular-nums" data-testid="run-required-progress">
+        <span className="figures text-sm text-muted-foreground" data-testid="run-required-progress">
           {required.done} of {required.total} required
         </span>
       ) : null}

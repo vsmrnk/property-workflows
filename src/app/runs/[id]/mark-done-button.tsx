@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Icon } from "../../_components/ui";
 import { markTaskDone, type MarkState } from "./actions";
 
+/** На телефоні кнопка в рядку задачі — під палець (44px), на ширшому екрані — компактна `sm`. */
+const TOUCH = "max-sm:h-11 max-sm:px-4";
+
 /**
  * «Mark as done». Для останньої обов'язкової задачі рану (confirm) спершу питаємо підтвердження з назвою задачі
  * й «This cannot be undone»; «Cancel» нічого не надсилає — задача лишається «to do» (AC-TASK-04, AC-TASK-16).
@@ -28,7 +31,7 @@ export function MarkDoneButton({
   return (
     <form action={formAction} className="relative inline-flex flex-col items-end gap-2">
       {confirm && !asking ? (
-        <Button type="button" variant="outline" size="sm" onClick={() => setAsking(true)} aria-label={`Mark “${taskName}” as done`}>
+        <Button type="button" variant="outline" size="sm" className={TOUCH} onClick={() => setAsking(true)} aria-label={`Mark “${taskName}” as done`}>
           <Icon name="check" />
           Mark as done
         </Button>
@@ -60,7 +63,7 @@ export function MarkDoneButton({
       ) : null}
 
       {!confirm ? (
-        <Button type="submit" variant="outline" size="sm" disabled={pending} aria-label={`Mark “${taskName}” as done`}>
+        <Button type="submit" variant="outline" size="sm" className={TOUCH} disabled={pending} aria-label={`Mark “${taskName}” as done`}>
           <Icon name="check" />
           {markLabel}
         </Button>

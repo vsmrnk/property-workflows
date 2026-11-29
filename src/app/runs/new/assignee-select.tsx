@@ -1,33 +1,31 @@
 "use client";
 
-import { useState } from "react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { cn } from "@/lib/utils";
-import { Icon } from "../../_components/ui";
+import { useMemo, useState } from "react";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxTrigger,
+  ComboboxValue,
+  createComboboxItems,
+} from "@/components/ui/combobox";
 
 /** Колега для вибору — лише email (AC-RUN-10, відповідь PM на #5). */
 export type AssigneeOption = { id: string; email: string };
 
-// Порожнє значення у формі — «me, the run manager» (AC-RUN-04, 08, 09); у Select — окремий ключ, бо "" він не вибирає.
-const ME = "me";
+type Item = { value: string; label: string };
 
-function Avatar({ label, me = false }: { label: string; me?: boolean }) {
-  return (
-    <span
-      className={cn(
-        "grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold",
-        me ? "bg-foreground text-background" : "bg-accent text-accent-foreground",
-      )}
-      aria-hidden="true"
-    >
-      {me ? <Icon name="user" className="size-3.5" /> : label.slice(0, 1).toUpperCase()}
-    </span>
-  );
-}
+// Порожнє значення у формі — «me, the run manager» (AC-RUN-04, 08, 09); у виборі — окремий ключ.
+const ME = "me";
+const ME_LABEL = "Me (run manager)";
 
 /**
- * Вибір виконавця задачі: Select з @/components/ui (клавіатура, ARIA — Base UI). Значення йде у форму прихованим
- * полем `name`, тож server action launchRun отримує те саме, що й раніше: "" — «Me (run manager)».
+ * Вибір виконавця задачі: Combobox з @/components/ui — тригер як у Select, а в спливаючому списку поле пошуку за
+ * email (колег може бути багато). Значення йде у форму прихованим полем `name`, тож server action launchRun отримує
+ * те саме, що й раніше: "" — «Me (run manager)». У пунктах — лише email, без ролей (AC-RUN-10, AC-VENDOR-02).
  */
 export function AssigneeSelect({
   id,
@@ -40,35 +38,38 @@ export function AssigneeSelect({
   labelId: string;
   options: AssigneeOption[];
 }) {
-  const items = [{ value: ME, label: "Me (run manager)" }, ...options.map((o) => ({ value: o.id, label: o.email }))];
+  const items = useMemo(
+    () =>
+      createComboboxItems<Item, string>([{ value: ME, label: ME_LABEL }, ...options.map((o) => ({ value: o.id, label: o.email }))], {
+        getValue: (item) => item.value,
+        getLabel: (item) => item.label,
+      }),
+    [options],
+  );
+  const labelOf = (v: string) => (v === ME ? ME_LABEL : (options.find((o) => o.id === v)?.email ?? ME_LABEL));
   const [value, setValue] = useState<string>(ME);
 
   return (
-    <div className="w-full">
+    <div className="w-full pl-3">
       <input type="hidden" name={name} value={value === ME ? "" : value} />
-      <Select items={items} value={value} onValueChange={(v) => setValue(typeof v === "string" ? v : ME)}>
-        <SelectTrigger id={id} aria-labelledby={`${labelId} ${id}`} className="w-full">
-          <SelectValue>
-            {(v: string) => {
-              const item = items.find((i) => i.value === v) ?? items[0];
-              return (
-                <>
-                  <Avatar label={item.label} me={item.value === ME} />
-                  <span className="min-w-0 flex-1 truncate font-medium">{item.label}</span>
-                </>
-              );
-            }}
-          </SelectValue>
-        </SelectTrigger>
-        <SelectContent alignItemWithTrigger={false} align="end">
-          {items.map((item) => (
-            <SelectItem key={item.value} value={item.value}>
-              <Avatar label={item.label} me={item.value === ME} />
-              <span className="min-w-0 truncate font-medium">{item.label}</span>
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
+      <Combobox items={items} value={value} onValueChange={(v) => setValue(typeof v === "string" ? v : ME)}>
+        <ComboboxTrigger id={id} aria-labelledby={`${labelId} ${id}`} className="w-full pl-3">
+          <span className="min-w-0 flex-1 truncate">
+            <ComboboxValue>{(v: string | null) => labelOf(v ?? ME)}</ComboboxValue>
+          </span>
+        </ComboboxTrigger>
+        <ComboboxContent align="end" aria-label="Choose an assignee">
+          <ComboboxInput placeholder="Search by email" aria-label="Search by email" />
+          <ComboboxEmpty>No one matches.</ComboboxEmpty>
+          <ComboboxList>
+            {(item: Item) => (
+              <ComboboxItem key={item.value} value={item.value}>
+                <span className="min-w-0 truncate">{item.label}</span>
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
     </div>
   );
 }
