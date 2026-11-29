@@ -16,6 +16,7 @@ import {
 import { cn } from "@/lib/utils";
 import { signOut } from "../login/actions";
 import { Avatar } from "./avatar";
+import { ThemeMenuRow } from "./theme-select";
 
 // Останній відомий користувач цієї вкладки. Сторінки завантаження (loading.tsx) не мають даних, але пошта й роль
 // між переходами не змінюються: показуємо їх, а не скелетон. Без попередньої сторінки (перше відкриття) — лише
@@ -23,7 +24,7 @@ import { Avatar } from "./avatar";
 let lastKnown: { email: string; role: string | null } | null = null;
 
 /**
- * Меню акаунта в хедері: аватар, email і роль — одна кнопка (email і роль видно й без відкриття — `user-email`,
+ * Меню акаунта в хедері: аватар, email і роль — одна кнопка; у меню ще вибір «Theme» (email і роль видно й без відкриття — `user-email`,
  * `user-role`), у меню — повний email і «Sign out». Форма виходу живе поза спливаючим меню (воно монтується лише
  * відкритим), пункт меню лише надсилає її.
  */
@@ -72,6 +73,8 @@ export function UserMenu({ email, role }: { email: string | null; role: string |
               <DropdownMenuSeparator />
             </>
           ) : null}
+          <ThemeMenuRow />
+          <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => form.current?.requestSubmit()}>
             <LogOut aria-hidden="true" />
             Sign out

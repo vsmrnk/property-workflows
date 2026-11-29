@@ -91,12 +91,45 @@ function DropdownMenuSeparator({
   )
 }
 
+// Сегментований вибір усередині меню (як ToggleGroup: доріжка bg-muted, обраний сегмент на bg-card з тінню), але
+// пункти — menuitemradio меню, тож стрілки, Enter і Esc працюють так само, як для решти пунктів.
+function DropdownMenuSegmentedGroup({
+  className,
+  ...props
+}: MenuPrimitive.RadioGroup.Props) {
+  return (
+    <MenuPrimitive.RadioGroup
+      data-slot="dropdown-menu-segmented-group"
+      className={cn("inline-flex items-center gap-0.5 rounded-lg bg-muted p-0.5", className)}
+      {...props}
+    />
+  )
+}
+
+function DropdownMenuSegment({
+  className,
+  ...props
+}: MenuPrimitive.RadioItem.Props) {
+  return (
+    <MenuPrimitive.RadioItem
+      data-slot="dropdown-menu-segment"
+      className={cn(
+        "inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors outline-none select-none hover:text-foreground data-highlighted:text-foreground data-highlighted:ring-2 data-highlighted:ring-ring/50 data-checked:bg-card data-checked:text-foreground data-checked:shadow-card [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
 export {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSegment,
+  DropdownMenuSegmentedGroup,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 }

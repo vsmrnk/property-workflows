@@ -8,7 +8,6 @@ import { NO_RUNS } from "@/lib/runs/messages";
 import { NOT_ENOUGH_RIGHTS } from "@/lib/templates/format";
 import { requirementLabel } from "@/lib/runs/progress";
 import { cn } from "@/lib/utils";
-import { ThemeSelect } from "./theme-select";
 import { UserMenu } from "./user-info";
 import { SidebarNav } from "./sidebar-nav";
 
@@ -66,7 +65,7 @@ export function AppShell({
             <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
               <ol className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 {/* На телефоні — лише батьківська крихта як «‹ Runs»: поточна сторінка й так у заголовку h1, а повний
-                    ланцюжок поруч із «Theme» і «Sign out» обрізався до кількох літер. */}
+                    ланцюжок поруч із меню акаунта обрізався до кількох літер. */}
                 {crumbs.map((c, i) => {
                   const last = i === crumbs.length - 1;
                   const parent = i === crumbs.length - 2 || crumbs.length === 1;
@@ -95,12 +94,8 @@ export function AppShell({
                 })}
               </ol>
             </nav>
-            {/* Праворуч дві групи: вигляд (тема) і акаунт (email, роль, вихід — одне меню). */}
-            <div className="flex items-center gap-2">
-              <ThemeSelect />
-              <span className="h-5 w-px bg-border" aria-hidden="true" />
-              <UserMenu email={email} role={role} />
-            </div>
+            {/* Праворуч — одне меню акаунта: email, роль, вибір «Theme» і вихід. */}
+            <UserMenu email={email} role={role} />
           </div>
           <div className="border-t border-border px-4 py-2 md:hidden">
             <SidebarNav orientation="horizontal" role={role} />
