@@ -35,6 +35,7 @@ import {
   type FormEvent,
   type KeyboardEvent,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -368,6 +369,34 @@ function useSortableRow(id: string, index: number, data: { type: "section" | "ta
   };
 }
 
+// Чи є позиція i в списку довжини n.
+const inRange = (i: number, n: number) => i >= 0 && i < n;
+
+function removeSectionQuestion(name: string, taskCount: number) {
+  if (!taskCount) return `Remove section “${name}”?`;
+  return `Remove section “${name}” and its ${taskCount === 1 ? "task" : `${taskCount} tasks`}?`;
+}
+
+function TaskTableHead() {
+  return (
+    <div role="row" className={cn(TASK_GRID, "border-b border-border py-2 pr-3 pl-2 text-sm font-medium sm:pr-5")}>
+      <span role="columnheader">
+        <span className="sr-only">Reorder</span>
+      </span>
+      <span role="columnheader" className={NUMBER_COL}>
+        #
+      </span>
+      <span role="columnheader">Task</span>
+      <span role="columnheader" className="text-center">
+        Required
+      </span>
+      <span role="columnheader">
+        <span className="sr-only">Actions</span>
+      </span>
+    </div>
+  );
+}
+
 function SectionBlock({
   templateId,
   section,
@@ -401,7 +430,7 @@ function SectionBlock({
   const required = tasks.filter((t) => t.required).length;
   const taskIds = tasks.map((t) => t.id);
   const remove = () => run({ kind: "remove-section", id: section.id }, () => removeSection(templateId, section.id));
-  const moveKeys = useMoveKeys(index, (dir) => index + dir >= 0 && index + dir < count, onMove);
+  const moveKeys = useMoveKeys(index, (dir) => inRange(index + dir, count), onMove);
 
   return (
     <Collapse entering={entering} leaving={leaving} onGone={remove} className="pb-6">
@@ -413,11 +442,7 @@ function SectionBlock({
         <Card className="overflow-visible">
           <section aria-label={section.name} data-testid="editor-section">
             <ConfirmRemove
-              question={
-                tasks.length
-                  ? `Remove section “${section.name}” and its ${tasks.length === 1 ? "task" : `${tasks.length} tasks`}?`
-                  : `Remove section “${section.name}”?`
-              }
+              question={removeSectionQuestion(section.name, tasks.length)}
               onConfirm={() => setLeaving(true)}
               className="rounded-t-card border-b border-border px-5 py-3"
             >
@@ -451,21 +476,7 @@ function SectionBlock({
 
             {tasks.length ? (
               <div role="table" aria-label={`Tasks of ${section.name}`}>
-                <div role="row" className={cn(TASK_GRID, "border-b border-border py-2 pr-3 pl-2 text-sm font-medium sm:pr-5")}>
-                  <span role="columnheader">
-                    <span className="sr-only">Reorder</span>
-                  </span>
-                  <span role="columnheader" className={NUMBER_COL}>
-                    #
-                  </span>
-                  <span role="columnheader">Task</span>
-                  <span role="columnheader" className="text-center">
-                    Required
-                  </span>
-                  <span role="columnheader">
-                    <span className="sr-only">Actions</span>
-                  </span>
-                </div>
+                <TaskTableHead />
                 <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
                   {tasks.map((task, ti) => (
                     <TaskRow
@@ -474,10 +485,8 @@ function SectionBlock({
                       task={task}
                       index={ti}
                       // Із першого місця вгору й з останнього вниз задача переходить у сусідню секцію, якщо вона є.
-                      canMove={(dir) =>
-                        (ti + dir >= 0 && ti + dir < tasks.length) || (index + dir >= 0 && index + dir < count)
-                      }
-                      crossesSection={(dir) => ti + dir < 0 || ti + dir >= tasks.length}
+                      canMove={(dir) => inRange(ti + dir, tasks.length) || inRange(index + dir, count)}
+                      crossesSection={(dir) => !inRange(ti + dir, tasks.length)}
                       onMove={(dir) => onTaskMove(task, dir)}
                       sections={sections}
                       onMoveTo={(sectionId) => onTaskMoveTo(task, sectionId)}
@@ -888,13 +897,51 @@ function AddRow({
   className?: string;
   onAdd: (fd: FormData) => Promise<void>;
 }) {
+  const [row, inputRef] = useAddRow(onAdd);
+  const field = (
+    <AddField row={row} inputRef={inputRef} label={label} placeholder={placeholder} inTable={withRequired} />
+  );
+  const add = <AddButton row={row} button={button} compact={withRequired} />;
+
+  if (withRequired) {
+    return (
+      <form onSubmit={row.submit} className={cn(TASK_GRID, "py-1.5 pr-3 pl-2 sm:pr-5", className)}>
+        <span className={NUMBER_COL} />
+        <Plus className="size-4 text-muted-foreground max-sm:justify-self-center" aria-hidden />
+        <div className="-ml-2 min-w-0">{field}</div>
+        <span className="flex justify-center">
+          <Checkbox checked={row.required} onCheckedChange={row.setRequired} aria-label="Required" />
+        </span>
+        <span className="flex justify-end">{add}</span>
+      </form>
+    );
+  }
+  return (
+    <form
+      onSubmit={row.submit}
+      className={cn(
+        "flex items-center gap-2 rounded-card border border-dashed border-border py-2 pr-5 pl-4 transition-[color,background-color,border-color,box-shadow] hover:border-input focus-within:border-solid focus-within:border-ring focus-within:bg-card focus-within:shadow-card focus-within:ring-3 focus-within:ring-ring/15",
+        className,
+      )}
+    >
+      <Plus className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+      <div className="min-w-0 flex-1">{field}</div>
+      <span className="shrink-0">{add}</span>
+    </form>
+  );
+}
+
+// Стан рядка додавання: назва, «Required», помилка й надсилання (Enter додає; після додавання поле очищається й
+// лишається у фокусі; якщо не вдалося — назва лишається в полі, щоб повторити).
+function useAddRow(onAdd: (fd: FormData) => Promise<void>) {
   const [name, setName] = useState("");
   const [required, setRequired] = useState(false);
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
-  const ready = name.trim() !== "" && !pending;
+  const empty = name.trim() === "";
+  const ready = !empty && !pending;
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -906,7 +953,6 @@ function AddRow({
       try {
         await onAdd(fd);
       } catch {
-        // Рядок не додано: назва лишається в полі, щоб повторити.
         setFailed(true);
         return;
       }
@@ -916,81 +962,72 @@ function AddRow({
       input.current?.focus();
     });
   };
+  const change = (value: string) => {
+    setName(value);
+    setFailed(false);
+  };
 
-  const field = (
+  // Ref окремо від стану: стан читають під час рендера, а ref — лише React (атрибут ref).
+  return [{ id, name, change, required, setRequired, failed, pending, empty, ready, submit }, input] as const;
+}
+
+type AddRowState = ReturnType<typeof useAddRow>[0];
+
+function AddField({
+  row,
+  inputRef,
+  label,
+  placeholder,
+  inTable,
+}: {
+  row: AddRowState;
+  inputRef: RefObject<HTMLInputElement | null>;
+  label: string;
+  placeholder: string;
+  inTable: boolean;
+}) {
+  const errorId = `${row.id}-error`;
+  return (
     <>
-      <Label htmlFor={id} className="sr-only">
+      <Label htmlFor={row.id} className="sr-only">
         {label}
       </Label>
-      {failed && (
-        <span id={`${id}-error`} role="alert" className="sr-only">
+      {row.failed && (
+        <span id={errorId} role="alert" className="sr-only">
           Could not add. Try again.
         </span>
       )}
       <Input
-        ref={input}
-        id={id}
+        ref={inputRef}
+        id={row.id}
         name="name"
-        value={name}
-        onChange={(e) => {
-          setName(e.target.value);
-          setFailed(false);
-        }}
-        aria-invalid={failed || undefined}
-        aria-describedby={failed ? `${id}-error` : undefined}
+        value={row.name}
+        onChange={(e) => row.change(e.target.value)}
+        aria-invalid={row.failed || undefined}
+        aria-describedby={row.failed ? errorId : undefined}
         placeholder={placeholder}
         autoComplete="off"
         className={cn(
           "h-8 border-transparent bg-transparent px-2 shadow-none dark:bg-transparent",
           // Рядок секції сам показує фокус рамкою навколо всього рядка — поле всередині без власної рамки.
-          withRequired
-            ? "hover:border-input focus-visible:border-ring"
-            : "focus-visible:border-transparent focus-visible:ring-0",
+          inTable ? "hover:border-input focus-visible:border-ring" : "focus-visible:border-transparent focus-visible:ring-0",
         )}
       />
     </>
   );
-  const add = (
+}
+
+function AddButton({ row, button, compact }: { row: AddRowState; button: string; compact: boolean }) {
+  return (
     <Button
       type="submit"
       variant="secondary"
       size="sm"
-      disabled={!ready}
-      className={cn(
-        "transition-opacity",
-        withRequired && "max-sm:size-8 max-sm:px-0",
-        name.trim() === "" && "invisible opacity-0",
-      )}
+      disabled={!row.ready}
+      className={cn("transition-opacity", compact && "max-sm:size-8 max-sm:px-0", row.empty && "invisible opacity-0")}
     >
-      {withRequired ? <CornerDownLeft className="sm:hidden" aria-hidden /> : null}
-      <span className={cn(withRequired && "max-sm:sr-only")}>{pending ? "Adding…" : button}</span>
+      {compact ? <CornerDownLeft className="sm:hidden" aria-hidden /> : null}
+      <span className={cn(compact && "max-sm:sr-only")}>{row.pending ? "Adding…" : button}</span>
     </Button>
-  );
-
-  if (withRequired) {
-    return (
-      <form onSubmit={submit} className={cn(TASK_GRID, "py-1.5 pr-3 pl-2 sm:pr-5", className)}>
-        <span className={NUMBER_COL} />
-        <Plus className="size-4 text-muted-foreground max-sm:justify-self-center" aria-hidden />
-        <div className="-ml-2 min-w-0">{field}</div>
-        <span className="flex justify-center">
-          <Checkbox checked={required} onCheckedChange={setRequired} aria-label="Required" />
-        </span>
-        <span className="flex justify-end">{add}</span>
-      </form>
-    );
-  }
-  return (
-    <form
-      onSubmit={submit}
-      className={cn(
-        "flex items-center gap-2 rounded-card border border-dashed border-border py-2 pr-5 pl-4 transition-[color,background-color,border-color,box-shadow] hover:border-input focus-within:border-solid focus-within:border-ring focus-within:bg-card focus-within:shadow-card focus-within:ring-3 focus-within:ring-ring/15",
-        className,
-      )}
-    >
-      <Plus className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-      <div className="min-w-0 flex-1">{field}</div>
-      <span className="shrink-0">{add}</span>
-    </form>
   );
 }
