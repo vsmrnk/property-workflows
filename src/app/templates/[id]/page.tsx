@@ -65,8 +65,13 @@ export default async function TemplatePage({ params }: PageProps<"/templates/[id
       />
       {sections.map((section) => (
         <Card key={section.position} data-testid="template-section">
-          <div className="border-b border-border px-5 py-3">
+          {/* Шапка — як у секцій рану: назва секції жирна, праворуч підсумок задач; назви задач — звичайним шрифтом,
+              щоб секцію не сплутати із задачею. */}
+          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
             <h2 className="text-sm font-semibold">{section.name}</h2>
+            <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+              {taskSummary(section.tasks.length, section.tasks.filter((t) => t.required).length)}
+            </span>
           </div>
           <Table>
             <TableHeader className="sr-only">
@@ -78,7 +83,7 @@ export default async function TemplatePage({ params }: PageProps<"/templates/[id
             <TableBody>
               {section.tasks.map((task) => (
                 <TableRow key={task.id} data-testid="template-task">
-                  <TableCell className="pl-5 font-medium">{task.name}</TableCell>
+                  <TableCell className="pl-5">{task.name}</TableCell>
                   <TableCell className="pr-5 text-right">
                     <RequirementTag required={task.required} />
                   </TableCell>

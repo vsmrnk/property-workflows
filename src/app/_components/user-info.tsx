@@ -1,37 +1,83 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { ChevronDown, LogOut } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { buttonVariants } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
+import { signOut } from "../login/actions";
+import { Avatar } from "./avatar";
 
 // Останній відомий користувач цієї вкладки. Сторінки завантаження (loading.tsx) не мають даних, але пошта й роль
-// між переходами не змінюються: показуємо їх, а не скелетон. Без попередньої сторінки (перше відкриття) — порожнє
-// місце; правий край хедера (тема, вихід) від цього не зсувається.
+// між переходами не змінюються: показуємо їх, а не скелетон. Без попередньої сторінки (перше відкриття) — лише
+// «Sign out» без пошти; правий край хедера від цього не зсувається.
 let lastKnown: { email: string; role: string | null } | null = null;
 
-export function UserInfo({ email, role, icon }: { email: string | null; role: string | null; icon: ReactNode }) {
+/**
+ * Меню акаунта в хедері: аватар, email і роль — одна кнопка (email і роль видно й без відкриття — `user-email`,
+ * `user-role`), у меню — повний email і «Sign out». Форма виходу живе поза спливаючим меню (воно монтується лише
+ * відкритим), пункт меню лише надсилає її.
+ */
+export function UserMenu({ email, role }: { email: string | null; role: string | null }) {
+  const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (email !== null) lastKnown = { email, role };
   }, [email, role]);
 
   const shown = email !== null ? { email, role } : lastKnown;
-  if (!shown) return null;
+  const live = email !== null;
   return (
     <>
-      {icon}
-      <Tooltip>
-        <TooltipTrigger
-          render={<span tabIndex={0} />}
-          className="max-w-56 truncate rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          data-testid={email !== null ? "user-email" : undefined}
+      <form ref={form} action={signOut} className="hidden" aria-hidden="true" />
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          aria-label={shown ? `Account ${shown.email}` : "Account"}
+          className={cn(
+            buttonVariants({ variant: "ghost", size: "sm" }),
+            "max-w-72 gap-2 px-1.5 data-popup-open:bg-accent data-popup-open:text-accent-foreground",
+          )}
         >
-          {shown.email}
-        </TooltipTrigger>
-        <TooltipContent side="bottom">{shown.email}</TooltipContent>
-      </Tooltip>
-      <Badge variant="outline" data-testid={email !== null ? "user-role" : undefined}>
-        {shown.role ?? "—"}
-      </Badge>
+          <Avatar label={shown?.email ?? "?"} />
+          {shown ? (
+            <span className="hidden min-w-0 items-center gap-2 sm:flex">
+              <span className="min-w-0 truncate font-normal text-muted-foreground" data-testid={live ? "user-email" : undefined}>
+                {shown.email}
+              </span>
+              <Badge variant="outline" data-testid={live ? "user-role" : undefined}>
+                {shown.role ?? "—"}
+              </Badge>
+            </span>
+          ) : null}
+          <ChevronDown className="size-3.5 text-muted-foreground" aria-hidden="true" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-64">
+          {shown ? (
+            <>
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="flex flex-col gap-0.5">
+                  Signed in as
+                  <span className="truncate text-sm font-medium text-foreground">{shown.email}</span>
+                  <span className="capitalize">{shown.role ?? "—"}</span>
+                </DropdownMenuLabel>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+            </>
+          ) : null}
+          <DropdownMenuItem onClick={() => form.current?.requestSubmit()}>
+            <LogOut aria-hidden="true" />
+            Sign out
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </>
   );
 }

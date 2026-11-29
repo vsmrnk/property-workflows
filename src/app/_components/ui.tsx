@@ -1,22 +1,21 @@
-import { Check, ChevronLeft, ChevronRight, FileUp, LogOut, Plus, User } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, FileUp, Plus, User } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card as UiCard } from "@/components/ui/card";
 import { NO_RUNS } from "@/lib/runs/messages";
 import { NOT_ENOUGH_RIGHTS } from "@/lib/templates/format";
 import { requirementLabel } from "@/lib/runs/progress";
 import { cn } from "@/lib/utils";
-import { signOut } from "../login/actions";
 import { ThemeSelect } from "./theme-select";
-import { UserInfo } from "./user-info";
+import { UserMenu } from "./user-info";
 import { SidebarNav } from "./sidebar-nav";
 
 // Композитні блоки застосунку на компонентах @/components/ui і токенах DESIGN.md: каркас (сайдбар + хедер),
 // заголовок сторінки, бейджі статусів, смуга прогресу. Колір статусу завжди дублюється текстом (не лише колір — a11y).
 
-const ICONS = { plus: Plus, check: Check, back: ChevronLeft, user: User, out: LogOut, upload: FileUp };
+const ICONS = { plus: Plus, check: Check, back: ChevronLeft, user: User, upload: FileUp };
 
 export function Icon({ name, className = "size-4" }: { name: keyof typeof ICONS; className?: string }) {
   const Glyph = ICONS[name];
@@ -33,7 +32,7 @@ export type Crumb = { label: string; href?: string };
 /**
  * Каркас застосунку: сайдбар зліва (знак і навігація), хедер (хлібні крихти, користувач, вихід) і контент.
  * На вузькому екрані сайдбар ховається, навігація переходить у рядок під хедером.
- * email = null — сторінка завантаження: у хедері останній відомий користувач цієї вкладки (UserInfo), решта статична.
+ * email = null — сторінка завантаження: у хедері останній відомий користувач цієї вкладки (UserMenu), решта статична.
  */
 export function AppShell({
   email,
@@ -96,17 +95,11 @@ export function AppShell({
                 })}
               </ol>
             </nav>
-            <div className="flex items-center gap-3">
-              <span className="hidden min-w-0 items-center gap-2 text-sm text-muted-foreground sm:flex">
-                <UserInfo email={email} role={role} icon={<Icon name="user" />} />
-              </span>
+            {/* Праворуч дві групи: вигляд (тема) і акаунт (email, роль, вихід — одне меню). */}
+            <div className="flex items-center gap-2">
               <ThemeSelect />
-              <form action={signOut}>
-                <Button type="submit" variant="ghost" size="sm">
-                  <Icon name="out" />
-                  Sign out
-                </Button>
-              </form>
+              <span className="h-5 w-px bg-border" aria-hidden="true" />
+              <UserMenu email={email} role={role} />
             </div>
           </div>
           <div className="border-t border-border px-4 py-2 md:hidden">
