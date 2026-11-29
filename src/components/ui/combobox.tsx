@@ -18,7 +18,7 @@ function ComboboxTrigger({
     <ComboboxPrimitive.Trigger
       data-slot="combobox-trigger"
       className={cn(
-        "flex h-9 w-fit cursor-pointer items-center justify-between gap-2 rounded-md border border-input bg-card py-1 pr-2.5 pl-2 text-left text-sm shadow-card whitespace-nowrap transition-colors outline-none select-none hover:bg-accent/50 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 data-popup-open:border-ring [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "flex h-9 w-fit cursor-pointer items-center justify-between gap-2 rounded-md border border-transparent bg-muted py-1 pr-2.5 pl-2 text-left text-sm font-medium whitespace-nowrap transition-colors outline-none select-none hover:bg-track data-popup-open:bg-track focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
