@@ -66,8 +66,8 @@ export default async function TemplatePage({ params }: PageProps<"/templates/[id
         <Card key={section.position} data-testid="template-section">
           {/* Шапка — як у секцій рану: назва секції жирна, праворуч підсумок задач; назви задач — звичайним шрифтом,
               щоб секцію не сплутати із задачею. */}
-          <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
-            <h2 className="text-sm font-semibold">{section.name}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-border px-5 py-3">
+            <h2 className="min-w-0 text-sm font-semibold break-words">{section.name}</h2>
             <span className="figures shrink-0 text-sm text-muted-foreground">
               {taskSummary(section.tasks.length, section.tasks.filter((t) => t.required).length)}
             </span>

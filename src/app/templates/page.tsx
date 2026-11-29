@@ -72,7 +72,7 @@ export default async function TemplatesPage() {
               <TableRow>
                 <TableHead className="pl-5">Template</TableHead>
                 <TableHead>Version</TableHead>
-                <TableHead className="hidden text-right sm:table-cell">Tasks</TableHead>
+                <TableHead className="text-right">Tasks</TableHead>
                 <TableHead className="pr-5 text-right">
                   <span className="sr-only">Actions</span>
                 </TableHead>
@@ -101,7 +101,7 @@ export default async function TemplatesPage() {
                       </span>
                     </TableCell>
                     <TableCell className="figures max-sm:p-0 max-sm:text-muted-foreground">{t.current_version ? versionLabel(t.current_version) : "—"}</TableCell>
-                    <TableCell className="figures hidden text-right text-muted-foreground sm:table-cell">
+                    <TableCell className="figures text-right text-muted-foreground max-sm:p-0">
                       {t.current_version ? taskSummary(tasks.length, tasks.filter((x) => x.required).length) : "—"}
                     </TableCell>
                     <TableCell className="pr-5 max-sm:ml-auto max-sm:p-0">

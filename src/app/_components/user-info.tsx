@@ -20,6 +20,7 @@ import { ThemeMenuRow } from "./theme-select";
 // Останній відомий користувач цієї вкладки. Сторінки завантаження (loading.tsx) не мають даних, але пошта й роль
 // між переходами не змінюються: показуємо їх, а не скелетон. Без попередньої сторінки (перше відкриття) — лише
 // «Sign out» без пошти; правий край хедера від цього не зсувається.
+// «Sign out» його забуває, щоб наступний користувач цієї вкладки не побачив пошти попереднього.
 let lastKnown: { email: string; role: string | null } | null = null;
 
 /**
@@ -74,7 +75,12 @@ export function UserMenu({ email, role }: { email: string | null; role: string |
           ) : null}
           <ThemeMenuRow />
           <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={() => form.current?.requestSubmit()}>
+          <DropdownMenuItem
+            onClick={() => {
+              lastKnown = null;
+              form.current?.requestSubmit();
+            }}
+          >
             <LogOut aria-hidden="true" />
             Sign out
           </DropdownMenuItem>
