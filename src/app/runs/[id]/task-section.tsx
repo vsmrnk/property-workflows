@@ -25,7 +25,7 @@ export function TaskSection({
   children,
 }: {
   sectionKey: string | number;
-  name: string;
+  name: ReactNode;
   aside?: ReactNode;
   secondColumn: "Assignee" | "Section";
   children: ReactNode;

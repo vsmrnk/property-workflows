@@ -1,22 +1,22 @@
-import { Check, ChevronLeft, ChevronRight, LogOut, Plus, User } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, FileUp, LogOut, Plus, User } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card as UiCard } from "@/components/ui/card";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { NO_RUNS } from "@/lib/runs/messages";
 import { NOT_ENOUGH_RIGHTS } from "@/lib/templates/format";
 import { requirementLabel } from "@/lib/runs/progress";
 import { cn } from "@/lib/utils";
 import { signOut } from "../login/actions";
 import { ThemeSelect } from "./theme-select";
+import { UserInfo } from "./user-info";
 import { SidebarNav } from "./sidebar-nav";
 
 // Композитні блоки застосунку на компонентах @/components/ui і токенах DESIGN.md: каркас (сайдбар + хедер),
 // заголовок сторінки, бейджі статусів, смуга прогресу. Колір статусу завжди дублюється текстом (не лише колір — a11y).
 
-const ICONS = { plus: Plus, check: Check, back: ChevronLeft, user: User, out: LogOut };
+const ICONS = { plus: Plus, check: Check, back: ChevronLeft, user: User, out: LogOut, upload: FileUp };
 
 export function Icon({ name, className = "size-4" }: { name: keyof typeof ICONS; className?: string }) {
   const Glyph = ICONS[name];
@@ -33,7 +33,7 @@ export type Crumb = { label: string; href?: string };
 /**
  * Каркас застосунку: сайдбар зліва (знак і навігація), хедер (хлібні крихти, користувач, вихід) і контент.
  * На вузькому екрані сайдбар ховається, навігація переходить у рядок під хедером.
- * email = null — дані користувача ще вантажаться: на їхньому місці скелетон, решта статична.
+ * email = null — сторінка завантаження: у хедері останній відомий користувач цієї вкладки (UserInfo), решта статична.
  */
 export function AppShell({
   email,
@@ -98,26 +98,7 @@ export function AppShell({
             </nav>
             <div className="flex items-center gap-3">
               <span className="hidden min-w-0 items-center gap-2 text-sm text-muted-foreground sm:flex">
-                <Icon name="user" />
-                {email === null ? (
-                  <span className="skeleton h-3.5 w-40" />
-                ) : (
-                  <>
-                    <Tooltip>
-                      <TooltipTrigger
-                        render={<span tabIndex={0} />}
-                        className="max-w-56 truncate rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        data-testid="user-email"
-                      >
-                        {email}
-                      </TooltipTrigger>
-                      <TooltipContent side="bottom">{email}</TooltipContent>
-                    </Tooltip>
-                    <Badge variant="outline" data-testid="user-role">
-                      {role ?? "—"}
-                    </Badge>
-                  </>
-                )}
+                <UserInfo email={email} role={role} icon={<Icon name="user" />} />
               </span>
               <ThemeSelect />
               <form action={signOut}>

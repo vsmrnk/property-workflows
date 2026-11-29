@@ -440,7 +440,8 @@ function SectionSelect({ task, options, onChange }: { task: Task; options: Secti
       <SelectTrigger size="sm" aria-label={`Section of task “${task.name}”`} className="w-full" data-testid="task-section">
         <SelectValue />
       </SelectTrigger>
-      <SelectContent>
+      {/* Список під полем, шириною з поле: не перекриває сусідні рядки й заголовок таблиці. */}
+      <SelectContent alignItemWithTrigger={false} align="start" className="min-w-(--anchor-width)">
         {options.map((o) => (
           <SelectItem key={o.value} value={o.value}>
             {o.label}

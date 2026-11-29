@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
+import { TableCell, TableRow } from "@/components/ui/table";
+import { TASK_ACTION_CELL, TASK_NAME_CELL, TASK_ROW, TASK_STATUS_CELL, TaskSection } from "../runs/[id]/task-section";
 import { AppShell, Card, Icon, PageHeader } from "./ui";
 
 // Скелетони лише на місці даних з бази. Заголовки, підписи, кнопки й навігація — справжні й показуються одразу.
@@ -47,27 +49,74 @@ export function RunsListSkeleton() {
   );
 }
 
+/** Рядок тексту: висота як у справжнього рядка `text-sm` (20px), смуга всередині — щоб нічого не стрибало. */
+function Line({ className, height = "h-5" }: { className: string; height?: string }) {
+  return (
+    <span className={`flex items-center ${height}`}>
+      <Bar className={className} />
+    </span>
+  );
+}
+
+/**
+ * Сторінка рану: та сама розкладка, що й готова (`runs/[id]/page.tsx`) — справжні `TaskSection` з тими самими
+ * заголовками колонок і класами клітинок, тож колонки, висота рядків і секцій збігаються, і після завантаження нічого
+ * не зсувається. Смуги — лише там, де будуть дані: назва, метадані, прогрес, задачі.
+ */
 export function RunDetailSkeleton() {
   return (
     <AppShell email={null} role={null} crumbs={[{ label: "Runs", href: "/" }, { label: "…" }]} busy>
-      <div className="flex flex-col gap-2">
-        <Bar className="h-7 w-64" />
-        <Bar className="h-3.5 w-80 max-w-full" />
+      <div className="min-w-0">
+        <Line height="h-[1.8rem]" className="h-6 w-72 max-w-full" />
+        <div className="mt-1">
+          <Line className="h-3.5 w-[28rem] max-w-full" />
+        </div>
       </div>
       <Card className="flex flex-col gap-2 p-4">
-        <Bar className="h-4 w-40" />
-        <Bar className="h-1.5 w-full" />
+        <div className="flex flex-col gap-1.5">
+          <Line className="h-3.5 w-24" />
+          <Bar className="h-1.5 w-full rounded-full" />
+          <Line className="h-3.5 w-28" />
+        </div>
         <p className="text-sm text-muted-foreground">
           The run completes when every required task is done; optional tasks don&apos;t block it.
         </p>
       </Card>
       {[3, 2].map((rows, s) => (
-        <Card key={s}>
-          <div className="border-b border-border px-5 py-3">
-            <Bar className="h-4 w-32" />
-          </div>
-          <TableRows rows={rows} cols={["w-48", "w-40", "w-16", "w-16"]} />
-        </Card>
+        <TaskSection
+          key={s}
+          sectionKey={`skeleton-${s}`}
+          name={<Line className="h-3.5 w-32" />}
+          secondColumn="Assignee"
+          aside={<Line className="h-3.5 w-20" />}
+        >
+          {Array.from({ length: rows }).map((_, r) => (
+            <TableRow key={r} className={TASK_ROW}>
+              <TableCell className={TASK_NAME_CELL}>
+                <Line className={`h-3.5 ${r % 2 ? "w-36" : "w-44"}`} />
+                {/* Виконавець під назвою — як у готової сторінки, де колонки Assignee немає (до md). */}
+                <div className="mt-0.5 md:hidden">
+                  <Line className="h-3 w-40" />
+                </div>
+              </TableCell>
+              <TableCell className="hidden md:table-cell">
+                <Line className="h-3.5 w-36" />
+              </TableCell>
+              <TableCell className="hidden sm:table-cell">
+                <Bar className="h-5 w-16 rounded-full" />
+              </TableCell>
+              <TableCell className={TASK_STATUS_CELL}>
+                <Bar className="h-5 w-12 rounded-full" />
+              </TableCell>
+              <TableCell className={TASK_ACTION_CELL}>
+                {/* Обрис кнопки «Mark as done» (outline), а не суцільна плашка — щоб не важила більше за дані. */}
+                <span className="ml-auto flex h-8 w-[8.5rem] items-center justify-center rounded-md border border-border">
+                  <Bar className="h-3 w-20" />
+                </span>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TaskSection>
       ))}
     </AppShell>
   );
