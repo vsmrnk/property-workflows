@@ -1,8 +1,11 @@
 # Дизайн-система: Property Workflows
 
 - **Джерело:** AI-агент — Claude Code (Claude Opus 5.5); промпт і процес — в описі PR дизайн-системи. Напрям
-  задав розробник: «більше схоже на CRM — навігація збоку, хедер, щільний вигляд». Значення — OKLCH, контраст
-  пораховано (WCAG 2.x).
+  задав розробник: «більше схоже на CRM — навігація збоку, хедер, щільний вигляд»; візуальний світ (29.11) —
+  «Креслення / архітектура» (розділ 1); палітру (29.11) обрано з кидка концептів impeccable (`concept-seed`, режим
+  operate): тепла калька й чорне чорнило (doujin newsprint), графітова дошка з лініями-швами в темній темі
+  (developer console); сайдбар — суцільне чорнило (темно-синій штамп із star atlas розробник відхилив).
+  Значення — OKLCH, контраст пораховано (WCAG 2.x).
 - **Вхід від PM:** розділ «Вигляд і тон» у `requirements/product.md` (знімок 2026-10-25,
   solomchaak/property-workflows-spec#1) і вимога «Use one design system across the application»
   (`requirements/19-use-one-design-system.md`, AC-DSYS-01…04). Правила PM нижче — з позначкою «(PM)».
@@ -19,86 +22,120 @@ mistake») і жаргону. Працюють за робочим столом 
 передбачуваний**: сайдбар зліва, хедер з хлібними крихтами, дані — таблицями. **Один сильний акцентний колір (індиго)
 — лише для основної дії екрана (Launch, Save) і ні для чого іншого (PM)**: навігація, посилання, логотип і фокус —
 нейтральні. На телефоні (від 360 px) сайдбар ховається, навігація — рядком під хедером, таблиці ховають другорядні
-колонки — назва кейсу, статус і прогрес ідуть першими (PM). Не годиться (PM): яскраві градієнти, декоративна
+колонки — назва кейсу, статус і прогрес ідуть першими (PM). Рядок, у якому кнопки не вміщаються (задача рану,
+шаблон у списку), на телефоні стає блоком: назва на всю ширину, під нею решта клітинок. У редакторі шаблону на
+телефоні немає колонки «#», а «Add task» і «Remove» секції — лише іконкою (назва для читача екрана та сама). Крихта
+«‹ назад» на телефоні веде до найближчої сторінки з посиланням. Не годиться (PM): яскраві градієнти, декоративна
 анімація, дрібний сірий текст, іконки без підпису, спливні вікна для рутинної інформації. Мова інтерфейсу —
 англійська (рішення PM, питання #13); тексти — простою англійською, звертаючись до користувача, кнопки починаються з
 дієслова («Launch», «Save»), повідомлення з AC — дослівно.
 
+**Візуальний світ — «Креслення».** Продукт — про нерухомість і процес, тож мова форми береться з архітектурного
+креслення: чорне чорнило на теплій кальці. Нейтральні — теплі, з відтінком паперу (hue ≈ 80), а не сірі; робоча
+область — калька з тонкою сіткою (8px і 40px, утиліта `bg-drafting`), на ній — аркуші (картки, хедер) суцільним
+кольором; лінії тонкі (1px), кути майже прямі (`--radius: 0.25rem`). Сайдбар — аркуш чорнила: теплий графіт
+з крейдяними пунктами (у темній темі — на сходинку темніший за дошку); окремого відтінку оболонка не має, тож
+індиго основної дії лишається єдиним насиченим кольором на екрані. Темна тема — графітова креслярська дошка: теплий майже чорний, структуру тримають
+лінії-шви, а не тіні. Умовні позначення креслення стають деталями інтерфейсу, а не декором: розмірна лінія з
+поділками під заголовком сторінки (`DimensionLine`), смуга прогресу — масштабна лінійка з поділкою на кожну задачу,
+порожній стан — план порожньої кімнати з дугою дверей (`EmptyPlan`), знак продукту — фасад будинку тонкою лінією з
+позначкою виконаної задачі. Шрифт — точний гротеск Archivo (заголовки й знак трохи звужені, як написи в штампі
+креслення); цифри й дати — моноширинним JetBrains Mono, як розміри на кресленні. Акцент (індиго) і кольори статусів
+— ті самі за змістом (PM); анімацій не додано.
+
 ## 2. Кольори
 
-Тема — вибір «Theme» у хедері (System / Light / Dark, за замовчуванням System; AC-DSYS-05/06): вибір пам'ятає `localStorage` пристрою, скрипт у `<head>` (`src/lib/theme.ts`) до першого малювання ставить на `<html>` `data-theme="light"|"dark"`. Темні токени — під `:root[data-theme="dark"]` і, без скрипта, під `@media (prefers-color-scheme: dark)`; варіант `dark:` — за `data-theme` (`@custom-variant dark`). Класу `.dark` немає. Статуси в темній темі — ті самі слова й кольори за змістом (синій, зелений), контраст ≥ 4.5 (AC-DSYS-07). У сторінках — лише класи з
+Тема — вибір «Theme» у меню акаунта (у застосунку) і в хедері сторінки входу: сегментований перемикач з трьох іконок (монітор, сонце, місяць; назва — `aria-label` і підказка, обраний сегмент піднятий `bg-card` + `shadow-card` на доріжці `bg-muted`) (System / Light / Dark, за замовчуванням System; AC-DSYS-05/06): вибір пам'ятає `localStorage` пристрою, скрипт у `<head>` (`src/lib/theme.ts`) до першого малювання ставить на `<html>` `data-theme="light"|"dark"`. Темні токени — під `:root[data-theme="dark"]` і, без скрипта, під `@media (prefers-color-scheme: dark)`; варіант `dark:` — за `data-theme` (`@custom-variant dark`). Класу `.dark` немає. Статуси в темній темі — ті самі слова й кольори за змістом (синій, зелений), контраст ≥ 4.5 (AC-DSYS-07). У сторінках — лише класи з
 колонки «Клас»: ніколи hex, `bg-[#…]`, сирі палітри (`zinc-500`, `bg-white`, `text-black`) чи колір у `style={{…}}`.
 Прозорість — лише від токена (`bg-primary/90`).
 
 | Токен | Для чого | Світла | Темна | Клас |
 |---|---|---|---|---|
-| `background` / `foreground` | тло контенту й основний текст | `oklch(98.4% 0.003 264)` / `oklch(21% 0.032 264.7)` | `oklch(16% 0.013 264)` / `oklch(96.7% 0.003 264.5)` | `bg-background`, `text-foreground` |
-| `card` / `card-foreground` | картки, таблиці, хедер, поля | `oklch(100% 0 0)` / `oklch(21% 0.032 264.7)` | `oklch(20.5% 0.016 264)` / `oklch(96.7% 0.003 264.5)` | `bg-card`, `text-card-foreground` |
-| `popover` / `popover-foreground` | список вибору, панель підтвердження | `oklch(100% 0 0)` / як `card-foreground` | `oklch(23% 0.017 264)` / як `card-foreground` | `bg-popover`, `text-popover-foreground` |
-| `primary` / `primary-foreground` | **лише** основна дія екрана (одна на екран) | `oklch(51.1% 0.229 276.9)` / `oklch(100% 0 0)` | `oklch(67.3% 0.182 276.9)` / `oklch(16% 0.013 264)` | `bg-primary`, `text-primary-foreground` |
-| `secondary` / `secondary-foreground` | другорядна дія («Launch» у рядку, «Cancel») | `oklch(96.7% 0.003 264.5)` / `oklch(21% 0.032 264.7)` | `oklch(27% 0.017 264)` / `oklch(96.7% 0.003 264.5)` | `bg-secondary`, `text-secondary-foreground` |
-| `muted` / `muted-foreground` | наведення на рядок, статус «to do» (сірий, PM), підписи, допоміжний текст | `oklch(96.7% 0.003 264.5)` / `oklch(46% 0.025 264)` | `oklch(27% 0.017 264)` / `oklch(74% 0.02 262)` | `bg-muted`, `text-muted-foreground` |
-| `accent` / `accent-foreground` | нейтральне виділення: вибраний пункт списку, іконка-плашка | `oklch(95.6% 0.004 264.5)` / `oklch(21% 0.032 264.7)` | `oklch(29% 0.018 264)` / `oklch(96.7% 0.003 264.5)` | `bg-accent`, `text-accent-foreground` |
-| `destructive` / `destructive-soft` | текст помилки / тло повідомлення про помилку | `oklch(50.5% 0.19 27.5)` / `oklch(97.1% 0.013 17.4)` | `oklch(71% 0.17 22)` / `oklch(28.5% 0.065 25)` | `text-destructive`, `bg-destructive-soft` |
-| `border` | межі карток, розділювачі рядків, хедер | `oklch(92.8% 0.006 264.5)` | `oklch(31.5% 0.017 264)` | `border-border`, `divide-border` |
-| `input` | межа поля вводу й списку вибору | `oklch(64% 0.02 262)` | `oklch(56% 0.02 262)` | `border-input` |
-| `destructive-foreground` | текст на суцільній кнопці видалення (`Button` `destructive`) | `oklch(100% 0 0)` | `oklch(16% 0.013 264)` | `text-destructive-foreground` |
-| `ring` | кільце фокусу — завжди видиме (PM), нейтральне | як `foreground` | `oklch(62% 0.03 264)` (приглушений, щоб кільце не сліпило на темному) | `ring-ring`, `outline-ring` |
-| `sidebar` / `sidebar-foreground` | бічна навігація / її пункти | `oklch(100% 0 0)` / `oklch(37.3% 0.034 259.7)` | `oklch(14% 0.012 264)` / `oklch(87% 0.01 260)` | `bg-sidebar`, `text-sidebar-foreground` |
-| `sidebar-accent` / `-foreground` | поточний пункт навігації (нейтральний, + `font-semibold`) | як `accent` / `accent-foreground` | `oklch(27% 0.017 264)` / як `accent-foreground` | `bg-sidebar-accent`, `text-sidebar-accent-foreground` |
-| `sidebar-border` | межа сайдбару | як `border` | `oklch(27% 0.016 264)` | `border-sidebar-border` |
-| `status-progress` / `-foreground` | статус рану «in progress» | `oklch(97% 0.014 254.6)` / `oklch(48.8% 0.217 264.4)` | `oklch(29% 0.065 260)` / `oklch(80.9% 0.105 251.8)` | `bg-status-progress`, `text-status-progress-foreground` |
-| `status-done` / `-foreground` | статус рану «completed», задачі «done» | `oklch(98.2% 0.018 155.8)` / `oklch(44.8% 0.119 151.3)` | `oklch(29% 0.055 152)` / `oklch(84.5% 0.13 155)` | `bg-status-done`, `text-status-done-foreground` |
-| `status-draft` / `-foreground` | позначка «Unpublished changes» — теплий жовтий (PM) | `oklch(97.3% 0.05 95)` / `oklch(47.3% 0.137 46.2)` | `oklch(31% 0.065 70)` / `oklch(87.9% 0.15 91.6)` | `bg-status-draft`, `text-status-draft-foreground` |
-| `warning` / `warning-foreground` | незворотна дія («Confirm» для «Mark as done» останньої обов'язкової задачі) — помітно інший колір-попередження, завжди з підтвердженням «This cannot be undone» (PM) | `oklch(55.3% 0.195 38.4)` / `oklch(100% 0 0)` | `oklch(75% 0.183 55.9)` / `oklch(16% 0.013 264)` | `bg-warning`, `text-warning-foreground` |
-| `success` / `success-foreground` | суцільна позначка «виконано» | `oklch(52.7% 0.154 150.1)` / `oklch(100% 0 0)` | `oklch(72.3% 0.17 150)` / `oklch(16% 0.013 264)` | `bg-success`, `text-success-foreground` |
-| `track` | тло смуги прогресу; заповнення — кольором статусу: `status-progress-foreground` (in progress) чи `status-done-foreground` (completed) | як `border` | як `border` | `bg-track` |
+| `background` / `foreground` | тло робочої області («калька», під сіткою `bg-drafting`) й основний текст («чорнило») | `oklch(96.6% 0.011 85)` / `oklch(21% 0.012 65)` | `oklch(20.5% 0.005 75)` / `oklch(94% 0.008 85)` | `bg-background`, `text-foreground` |
+| `card` / `card-foreground` | аркуші: картки, таблиці, хедер, поля | `oklch(99.4% 0.004 85)` / як `foreground` | `oklch(23.5% 0.006 75)` / як `foreground` | `bg-card`, `text-card-foreground` |
+| `popover` / `popover-foreground` | список вибору, меню, панель підтвердження | як `card` / як `foreground` | `oklch(26.5% 0.007 75)` / як `foreground` | `bg-popover`, `text-popover-foreground` |
+| `primary` / `primary-foreground` | **лише** основна дія екрана (одна на екран) | `oklch(48% 0.205 272)` / `oklch(99.5% 0 0)` | `oklch(75% 0.135 278)` / як `background` | `bg-primary`, `text-primary-foreground` |
+| `secondary` / `secondary-foreground` | другорядна дія («Launch» у рядку, «Cancel») | `oklch(94.2% 0.01 82)` / як `foreground` | `oklch(28.5% 0.007 75)` / як `foreground` | `bg-secondary`, `text-secondary-foreground` |
+| `muted` / `muted-foreground` | наведення на рядок, статус «to do» (сірий, PM), підписи, допоміжний текст | як `secondary` / `oklch(45% 0.018 70)` | як `secondary` / `oklch(76% 0.012 80)` | `bg-muted`, `text-muted-foreground` |
+| `accent` / `accent-foreground` | нейтральне виділення: вибраний пункт списку, наведення; поточний пункт навігації на телефоні | `oklch(92.4% 0.013 82)` / як `foreground` | `oklch(31% 0.008 75)` / як `foreground` | `bg-accent`, `text-accent-foreground` |
+| `destructive` / `destructive-soft` | текст помилки / тло повідомлення про помилку | `oklch(50.5% 0.19 27.5)` / `oklch(97.1% 0.013 17.4)` | `oklch(72% 0.16 22)` / `oklch(31% 0.07 25)` | `text-destructive`, `bg-destructive-soft` |
+| `border` | межі аркушів, розділювачі рядків, розмірна лінія | `oklch(88.5% 0.014 80)` | `oklch(34% 0.008 75)` | `border-border`, `divide-border` |
+| `input` | межа поля вводу; поділки розмірної лінії; лінії `EmptyPlan` | `oklch(62% 0.02 75)` | `oklch(58% 0.012 78)` | `border-input`, `text-input` |
+| `destructive-foreground` | текст на суцільній кнопці видалення (`Button` `destructive`) | `oklch(100% 0 0)` | як `background` | `text-destructive-foreground` |
+| `ring` | кільце фокусу — завжди видиме (PM), нейтральне | як `foreground` | `oklch(72% 0.02 80)` (приглушений, щоб кільце не сліпило на темному) | `ring-ring`, `outline-ring` |
+| `sidebar` / `sidebar-foreground` | бічна навігація (аркуш чорнила, теплий графіт) / її пункти й знак продукту | `oklch(22% 0.011 68)` / `oklch(84% 0.012 80)` | `oklch(16.5% 0.005 75)` / `oklch(80% 0.012 80)` | `bg-sidebar`, `text-sidebar-foreground` |
+| `sidebar-accent` / `-foreground` | поточний пункт і наведення в сайдбарі (+ `font-semibold` і лінія кольору паперу по краю) | `oklch(30% 0.012 70)` / `oklch(97.5% 0.008 85)` | `oklch(26% 0.008 75)` / `oklch(96% 0.008 85)` | `bg-sidebar-accent`, `text-sidebar-accent-foreground` |
+| `sidebar-ring` | кільце фокусу в сайдбарі (утиліта `rail` підміняє `--ring`): чорнильне кільце на графіті не видно | `oklch(92% 0.03 85)` | `oklch(85% 0.04 85)` | `rail` на `<aside>` |
+| `sidebar-border` | лінія під знаком продукту в сайдбарі (правої межі немає: темний аркуш відділяє себе сам) | `oklch(31% 0.012 70)` | `oklch(25% 0.007 75)` | `border-sidebar-border` |
+| `status-progress` / `-foreground` | статус рану «in progress» (синій) | `oklch(96.4% 0.02 240)` / `oklch(46% 0.155 245)` | `oklch(32% 0.075 248)` / `oklch(83% 0.1 248)` | `bg-status-progress`, `text-status-progress-foreground` |
+| `status-done` / `-foreground` | статус рану «completed», задачі «done» (зелений) | `oklch(97.6% 0.022 155.8)` / `oklch(44.8% 0.119 151.3)` | `oklch(31% 0.06 158)` / `oklch(85% 0.13 155)` | `bg-status-done`, `text-status-done-foreground` |
+| `status-draft` / `-foreground` | позначка «Unpublished changes» — теплий жовтий (PM) | `oklch(97.3% 0.05 95)` / `oklch(47.3% 0.137 46.2)` | `oklch(34% 0.07 72)` / `oklch(89% 0.14 92)` | `bg-status-draft`, `text-status-draft-foreground` |
+| `warning` / `warning-foreground` | незворотна дія («Confirm» для «Mark as done» останньої обов'язкової задачі) — помітно інший колір-попередження, завжди з підтвердженням «This cannot be undone» (PM) | `oklch(55.3% 0.195 38.4)` / `oklch(100% 0 0)` | `oklch(77% 0.17 58)` / як `background` | `bg-warning`, `text-warning-foreground` |
+| `success` / `success-foreground` | суцільна позначка «виконано» | `oklch(52.7% 0.154 150.1)` / `oklch(100% 0 0)` | `oklch(74% 0.16 152)` / як `background` | `bg-success`, `text-success-foreground` |
+| `track` | тло смуги прогресу; заповнення — кольором статусу: `status-progress-foreground` (in progress) чи `status-done-foreground` (completed) | `oklch(91% 0.012 80)` | `oklch(32% 0.008 75)` | `bg-track` |
 
-Декоративні токени (не для тексту, контраст не нормується): `skeleton`/`skeleton-shine` — завантаження (`.skeleton`);
-`shadow-ink` — колір тіней `shadow-card` і `shadow-float` (розділ 4).
+Декоративні токени (не для тексту, контраст не нормується): `grid` / `grid-strong` — дрібна (8px) і основна (40px)
+лінії кальки в `bg-drafting` (світла `oklch(40% 0.03 70 / 0.06)` / `/ 0.11`, темна `oklch(90% 0.01 85 / 0.035)` /
+`/ 0.07`; класи `bg-grid`, `bg-grid-strong`); `skeleton`/`skeleton-shine` — завантаження (`.skeleton`); `shadow-ink` —
+колір тіней `shadow-card` і `shadow-float` (розділ 4).
 
 ### Контраст
 
-Пораховано WCAG 2.x для значень вище (OKLCH → sRGB, вивід скрипта — в описі PR). Темна тема: поверхні йдуть сходинками
-`sidebar` < `background` < `card` < `popover`, межі карток і поля помітні, тіні в темній не потрібні — структуру тримають межі.
+Пораховано WCAG 2.x для значень вище (OKLCH → sRGB, вивід скрипта — в описі PR); на зібраних сторінках у
+браузері — теж ≥ 4.5 для всього тексту в обох темах. Сітка кальки під текстом не лежить: текст — на аркушах (`card`)
+або на `background`, де лінії сітки мають прозорість ≤ 0.11 і контрасту не змінюють. Темна тема: поверхні йдуть
+сходинками `background` < `card` < `popover` (сайдбар — окремий аркуш, темніший за дошку), межі карток і поля помітні, тіні в темній не потрібні —
+структуру тримають межі.
 
 | Пара | Світла | Темна | Норма |
 |---|---|---|---|
-| `foreground` на `background` | 16.95 | 17.64 | ≥ 4.5 |
-| `muted-foreground` на `background` | 6.81 | 8.42 | ≥ 4.5 |
-| `muted-foreground` на `card` | 7.13 | 7.77 | ≥ 4.5 |
-| `muted-foreground` на `accent` | 6.27 | 6.12 | ≥ 4.5 |
-| `card-foreground` на `card` | 17.74 | 16.28 | ≥ 4.5 |
-| `primary-foreground` на `primary` | 6.27 | 6.22 | ≥ 4.5 |
-| `primary` на `card` (межа основної кнопки) | 6.27 | 5.74 | ≥ 3 |
-| `secondary-foreground` на `secondary` | 16.13 | 13.70 | ≥ 4.5 |
-| `accent-foreground` на `accent` | 15.61 | 12.83 | ≥ 4.5 |
-| `status-draft-foreground` на `status-draft` | 6.62 | 9.24 | ≥ 4.5 |
-| `warning-foreground` на `warning` | 5.25 | 8.16 | ≥ 4.5 |
-| `warning` на `card` (межа кнопки) | 5.25 | 7.53 | ≥ 3 |
-| `sidebar-foreground` на `sidebar` | 10.31 | 13.44 | ≥ 4.5 |
-| `destructive` на `card` | 6.48 | 6.45 | ≥ 4.5 |
-| `destructive` на `destructive-soft` | 5.93 | 5.30 | ≥ 4.5 |
-| `destructive-foreground` на `destructive` | 6.48 | 6.99 | ≥ 4.5 |
-| `status-progress-foreground` на `status-progress` | 6.15 | 7.83 | ≥ 4.5 |
-| `status-done-foreground` на `status-done` | 6.78 | 9.03 | ≥ 4.5 |
-| `success-foreground` на `success` | 4.99 | 8.46 | ≥ 4.5 |
-| `input` на `card` | 3.36 | 3.85 | ≥ 3 |
-| `input` на `background` | 3.21 | 4.17 | ≥ 3 |
-| `ring` на `background` | 16.95 | 5.33 | ≥ 3 |
-| `ring` на `card` | 17.74 | 4.92 | ≥ 3 |
-| прогрес «in progress» на `track` | 5.42 | 7.14 | ≥ 3 |
-| прогрес «completed» на `track` | 5.74 | 8.45 | ≥ 3 |
+| `foreground` на `background` | 16.08 | 15.03 | ≥ 4.5 |
+| `muted-foreground` на `background` | 6.76 | 8.34 | ≥ 4.5 |
+| `muted-foreground` на `card` | 7.33 | 7.76 | ≥ 4.5 |
+| `muted-foreground` на `muted` | 6.29 | 6.69 | ≥ 4.5 |
+| `muted-foreground` на `accent` | 5.96 | 6.13 | ≥ 4.5 |
+| `card-foreground` на `card` | 17.44 | 13.99 | ≥ 4.5 |
+| `primary-foreground` на `primary` | 6.91 | 7.81 | ≥ 4.5 |
+| `primary` на `card` (межа основної кнопки) | 6.89 | 7.27 | ≥ 3 |
+| `secondary-foreground` на `secondary` | 14.97 | 12.04 | ≥ 4.5 |
+| `accent-foreground` на `accent` | 14.17 | 11.04 | ≥ 4.5 |
+| `sidebar-accent-foreground` на `sidebar-accent` | 12.71 | 13.84 | ≥ 4.5 |
+| `sidebar-foreground` на `sidebar-accent` (наведення) | 8.36 | 8.32 | ≥ 4.5 |
+| `status-draft-foreground` на `status-draft` | 6.59 | 8.56 | ≥ 4.5 |
+| `warning-foreground` на `warning` | 5.23 | 8.15 | ≥ 4.5 |
+| `warning` на `card` (межа кнопки) | 5.14 | 7.59 | ≥ 3 |
+| `sidebar-foreground` на `sidebar` | 10.60 | 10.31 | ≥ 4.5 |
+| `destructive` на `card` | 6.37 | 6.26 | ≥ 4.5 |
+| `destructive` на `destructive-soft` | 5.93 | 5.09 | ≥ 4.5 |
+| `destructive-foreground` на `destructive` | 6.48 | 6.73 | ≥ 4.5 |
+| `status-progress-foreground` на `status-progress` | 6.19 | 7.50 | ≥ 4.5 |
+| `status-done-foreground` на `status-done` | 6.67 | 8.52 | ≥ 4.5 |
+| `success-foreground` на `success` | 4.94 | 8.28 | ≥ 4.5 |
+| `input` на `card` | 3.59 | 3.89 | ≥ 3 |
+| `input` на `background` | 3.31 | 4.18 | ≥ 3 |
+| `ring` на `background` | 16.08 | 7.22 | ≥ 3 |
+| `ring` на `card` | 17.44 | 6.72 | ≥ 3 |
+| `sidebar-ring` на `sidebar` | 13.68 | 12.18 | ≥ 3 |
+| `sidebar-ring` на `sidebar-accent` | 10.78 | 9.83 | ≥ 3 |
+| прогрес «in progress» на `track` | 5.24 | 7.52 | ≥ 3 |
+| прогрес «completed» на `track` | 5.43 | 8.43 | ≥ 3 |
 
 ## 3. Типографіка
 
-Шрифт — Geist (`next/font`, `--font-geist-sans` → `--font-sans`); моно — Geist Mono. Числа (прогрес, дати,
-лічильники) — `tabular-nums`. Розмір заголовка сторінки — токен `@theme` (розмір + висота рядка + трекінг разом);
-довільних `text-[…]` і `tracking-[…]` у сторінках немає.
+Шрифт — Archivo (`next/font/google` з віссю ширини `wdth`, `--font-archivo` → `--font-sans` і `--font-heading`):
+точний гротеск; заголовки сторінок і знак продукту — `font-stretch-semi-condensed` (як написи в штампі креслення).
+Моно — JetBrains Mono (`--font-jetbrains-mono` → `--font-mono`) **лише для цифр і дат**: утиліта `figures`
+(`globals.css`: моно, `tabular-nums slashed-zero`, `font-size-adjust`, щоб висота малих літер збігалася з гротеском;
+розміру сама не задає) — прогрес «N of M done», «N of M required», лічильники «N tasks · M required», «Version N»,
+дати «Launched …», «Saved», ціни й кількості. Звичайний текст моно не набираємо. Розміри заголовків (`text-title`, `text-display`) — токени
+`@theme` (розмір + висота рядка + трекінг разом); довільних `text-[…]` і `tracking-[…]` у сторінках немає (виняток —
+розмір назви у знаку продукту в `Brand`).
 
 | Роль | Клас | Де |
 |---|---|---|
-| Заголовок сторінки | `text-title font-semibold` (1.375rem / 1.3 / −0.015em) | один `<h1>` у `PageHeader` |
+| Заголовок сторінки | `text-title font-semibold font-stretch-semi-condensed` (1.5rem / 1.25 / −0.01em) | один `<h1>` у `PageHeader` |
+| Заголовок входу | `text-display font-semibold font-stretch-semi-condensed` (2.25rem / 1.1 / −0.02em) | лише «Sign in» на `/login` (основний напис аркуша входу) |
+| Цифри й дати | `figures` (+ розмір з контексту) | прогрес, лічильники, версії, дати, суми |
 | Заголовок блоку | `text-base font-semibold` або `text-sm font-semibold` | «Assignees», назва секції в шапці картки |
 | Заголовок колонки таблиці | `TableHead` (`text-sm font-medium`) | шапки таблиць |
 | Основний текст, клітинки | `text-sm` | рядки таблиць, форми |
@@ -108,19 +145,46 @@ mistake») і жаргону. Працюють за робочим столом 
 
 ## 4. Каркас, відступи й радіуси
 
-- **Каркас** (`AppShell`): сайдбар `w-60` зліва (`bg-sidebar`, `border-r`; знак продукту зверху у висоті хедера,
-  під ним навігація) + колонка контенту: хедер `h-14` (`bg-card`, `border-b`, sticky; хлібні крихти зліва,
-  користувач і роль, вибір «Theme», «Sign out» справа) і `main` (`px-4 py-6 sm:px-6 lg:px-8`, контент на всю ширину колонки, між блоками `gap-6`).
+- **Каркас** (`AppShell`): сайдбар `w-60` зліва (`rail bg-sidebar text-sidebar-foreground` — аркуш чорнила без межі,
+  `rail` дає світле кільце фокусу; знак продукту `Brand` — фасад будинку
+  тонкою лінією (`currentColor`, 20px, `aria-hidden`) і назва «Property Workflows» звуженим гротеском, без
+  іконки-плашки, зверху у висоті хедера; під ним навігація) + колонка контенту на кальці (`bg-drafting`): хедер `h-14` (`bg-card`, `border-b`, sticky; хлібні крихти зліва,
+  справа меню акаунта — іконка акаунта, email і роль на одній ghost-кнопці (видно й без відкриття), у меню — «Signed in
+  as», рядок «Theme» із сегментами і «Sign out») і `main` (`px-4 py-6 sm:px-6 lg:px-8`, контент на всю ширину колонки, між блоками `gap-6`).
   До `md` сайдбар прихований, навігація — горизонтальний рядок під хедером.
-- **Заголовок сторінки** (`PageHeader`): `h1` + бейдж статусу поруч + опис під ним; основна дія — праворуч.
-- **Навігація:** пункти `h-9`, `rounded-md`, іконка 16px + текст (іконок без підпису немає, PM); поточний —
-  нейтральний `bg-sidebar-accent text-sidebar-accent-foreground` і `aria-current="page"`. Лише наявні сторінки.
+- **Запуск рану** (`/runs/new?template=…`): два пронумеровані кроки — «Case» і «Assignees»; від `lg` ліворуч назва кроку
+  з поясненням (`14rem`), праворуч картки; шапки секцій — як на сторінці шаблону (назва жирним, праворуч «N tasks · M
+  required»); панель дій «Cancel» (`ghost`) і «Launch run» прижата до низу вікна (`sticky bottom-0`, `bg-background`,
+  `border-t`): на короткій сторінці стоїть унизу, на довгій — липне під час прокрутки.
+- **Сторінка входу** (`/login`): каркас застосунку без сайдбару (до входу навігації немає) — хедер `h-14` на
+  `bg-card` (знак продукту зліва, «Theme» справа) і робоча область на кальці (`bg-drafting`), як на інших сторінках.
+  У центрі — один аркуш креслення (`rounded-card`, `border`, `bg-card`, без тіні — як `Card`, до `max-w-5xl`), у кутах —
+  мітки обрізу (12px, `border-foreground` 35%, 16px від краю аркуша, лише від `lg`). Від `lg` аркуш ділиться на поле
+  креслення й основний напис (`grid-cols-[minmax(0,1fr)_26rem]`): ліворуч на `bg-background` — вигаданий приклад рану
+  (`RunExample`): шаблон і версія, назва рану (`text-title`) з бейджем, смуга-лінійка, дві секції (шапки `bg-muted`) і
+  шість задач з бейджами на всю висоту аркуша; без індиго, `aria-hidden`, без `data-testid` і `role="progressbar"`:
+  це не дані рану, AC-DSYS-03. Праворуч на `bg-card` — форма, вертикально по центру: «Sign in» (`text-display`),
+  пояснення, розмірна лінія, поля й індиго-кнопка. До `lg` — лише форма в аркуші (`max-w-md`). Один одноразовий
+  момент руху при відкритті (класи `login-rise` і `run-*` у `globals.css`): аркуш з'являється (прозорість + 8px угору,
+  600 мс, ease-out), смуга прикладу заповнюється, три задачі по черзі змінюють «to do» на «done». Лише при
+  `prefers-reduced-motion: no-preference`; інакше — одразу кінцевий стан. Іконка вкладки — `src/app/icon.svg`: той самий знак (фасад + позначка) лініями кольору паперу на аркуші
+  чорнила сайдбару (`--sidebar`), не стандартна іконка Next.js.
+- **Заголовок сторінки** (`PageHeader`): `h1` + бейдж статусу поруч + опис під ним; основна дія — праворуч; під
+  усім — розмірна лінія (`DimensionLine`: `h-px bg-border` з поділками `bg-input` 7px на кінцях, `aria-hidden`) —
+  межа між заголовком і вмістом. На сторінці
+  рану опис — рядок метаданих через «·»: шаблон, версія, «Run manager …», «Launched …»; під ним одна картка прогресу.
+- **Навігація:** пункти `h-9`, `rounded-sm`, іконка 16px + текст (іконок без підпису немає, PM); поточний пункт має
+  `aria-current="page"` і `font-semibold`. У сайдбарі (аркуш чорнила) — `bg-sidebar-accent text-sidebar-accent-foreground`
+  і лінія кольору паперу 2px ліворуч; у рядку навігації на телефоні (на світлому хедері) — нейтральний
+  `bg-accent text-accent-foreground` і лінія чорнилом `bg-foreground` 2px знизу. Лише наявні сторінки.
 - **Відступи:** картка-зведення — `p-4`; картка з формою — `p-5`; шапка картки з таблицею — `px-5 py-3` з `border-b`;
   перша й остання колонки таблиці — `pl-5`/`pr-5`; між полем і підписом — `gap-1.5`; між полями — `gap-4`.
-- **Радіуси:** `--radius: 0.5rem`; кнопки, поля, пункти навігації — `rounded-md` (6.4px); картки — `rounded-card`
-  (12px); плаваючі панелі — `rounded-lg`; бейджі й аватари — `rounded-full`.
-- **Тіні:** `shadow-card` — ледь помітна (1px) під картками, кнопками й полями; `shadow-float` — плаваючі панелі
-  (список вибору, підтвердження). Структуру тримають межі (`border`), а не тіні.
+- **Радіуси** (креслення — майже прямі кути): `--radius: 0.25rem`; кнопки, поля — `rounded-md` (3.2px); пункти
+  навігації й бейджі — `rounded-sm` (2.4px); картки — `rounded-card` (6px); плаваючі панелі — `rounded-lg` (4px);
+  смуга прогресу — `rounded-xs`. `rounded-full` — лише для круглих за змістом елементів (перемикач, ручка), не для
+  бейджів і смуг.
+- **Тіні:** висоту елемента задає щось одне — межа або тінь. Картки — лише `border`, без тіні; `shadow-card` — ледь
+  помітна (1px) під кнопками й полями; `shadow-float` — плаваючі панелі (список вибору, підтвердження).
 
 ## 5. Компоненти й варіанти
 
@@ -128,16 +192,22 @@ mistake») і жаргону. Працюють за робочим столом 
 
 | Компонент | Варіанти | Правило |
 |---|---|---|
-| `Button` | `default`, `secondary`, `outline`, `ghost`, `warning`, `destructive`, `link`; розміри `default` (h-9), `sm` (h-8), `lg`, `icon` | `default` (індиго) — **лише** одна основна дія на екран («Launch a template», «Sign in», «Launch run», «Save»); вимкнена `default` — сіра (`bg-muted`), а не бліда індиго; `warning` — підтвердження незворотної дії; `destructive` (суцільний червоний) — лише «Remove» у панелі підтвердження видалення; дія в рядку таблиці — `secondary`/`outline` `sm`; «Sign out» у хедері — `ghost` `sm` з текстом. Текст кнопки починається з дієслова (PM). Посилання-кнопка — `buttonVariants()` на `<Link>` |
+| `Button` | `default`, `secondary`, `outline`, `ghost`, `warning`, `destructive`, `link`; розміри `default` (h-9), `sm` (h-8, `text-sm`), `lg`, `icon` | `default` (індиго) — **лише** одна основна дія на екран («Launch a template», «Sign in», «Launch run», «Save»); вимкнена `default` — сіра (`bg-muted`), а не бліда індиго; `warning` — підтвердження незворотної дії; `destructive` (суцільний червоний) — лише «Remove» у панелі підтвердження видалення; дія в рядку таблиці — `secondary`/`outline` `sm`, на телефоні «Mark as done» — висотою 44px (`max-sm:h-11`); у рядку шаблону «Edit» і «Versions» — `outline`, «Launch» — `secondary` (та сама рамка `border-input` плюс заливка `bg-secondary` — трохи важча); `ghost` у рядках таблиці не ставимо — на `bg-card` він майже невидимий; «Sign out» — пункт меню акаунта в хедері. Текст кнопки починається з дієслова (PM). Посилання-кнопка — `buttonVariants()` на `<Link>` (він сам зводить класи через `cn`, тож рамка `outline`/`secondary` не губиться за базовим `border-transparent`) |
 | `Input` + `Label` | — | у кожного поля `Label` з `htmlFor`; placeholder — лише приклад формату (`name@example.test`) |
-| `Card` | — | біле тло, `border`, `rounded-card`, `shadow-card`; таблиця в картці — від краю до краю, шапка картки — `border-b` |
-| `Table` | `table-fixed` з ширинами колонок для однакових таблиць одна під одною | списки ранів, шаблонів, задач рану й виконавців — таблиці; на вузькому екрані другорядні колонки ховаються (`hidden md:table-cell`), а їхній зміст — підписом під головною колонкою |
-| `Badge` | `progress`, `done`, `muted`, `draft`, `outline` | статус — завжди текстом, колір лише підсилює (PM, AC-DSYS-01): «to do» — `muted` (сірий), «in progress» — `progress` (синій), «done»/«completed» — `done` (зелений), «Unpublished changes» — `draft` (теплий жовтий); «required»/«optional» і роль — `outline` |
+| `Card` | — | аркуш `bg-card` на кальці, `border`, `rounded-card`, без тіні; таблиця в картці — від краю до краю, шапка картки — `border-b`; картки-заповнювачі для однієї цифри чи email не робимо — такі дані йдуть рядком метаданих під заголовком |
+| `Table` | `table-fixed` з ширинами колонок для однакових таблиць одна під одною | списки ранів, шаблонів, задач рану й виконавців — таблиці; на вузькому екрані другорядні колонки ховаються (`hidden md:table-cell`; у задачах рану — за шириною картки, `@container` + `hidden @2xl:table-cell`, бо від `xl` поруч права колонка), а їхній зміст — підписом під головною колонкою; рядок задачі рану до `sm` стає блоком (назва на всю ширину, під нею статус і дія — `TASK_ROW` у `src/app/runs/[id]/task-section.tsx`), ті самі клітинки без дублювання |
+| `Badge` | `progress`, `done`, `muted`, `draft`, `outline` | форма — штамп: `rounded-sm`, `px-1.5 py-px`, тонка межа кольором статусу з прозорістю (`border-status-*-foreground/25`, у `muted` — `border-border`); статус — завжди текстом, колір лише підсилює (PM, AC-DSYS-01): «to do» — `muted` (сірий), «in progress» — `progress` (синій), «done»/«completed» — `done` (зелений), «Unpublished changes» — `draft` (теплий жовтий); «required»/«optional» і роль — `outline` |
 | `Checkbox` | — | «Required» у рядку задачі редактора; завжди з `Label` (видимим чи `sr-only`) |
 | `Tooltip` | — | лише пояснення до кнопки, що вже має текстову назву (`aria-label`); з клавіатури відкривається на фокус; суттєвої інформації лише в підказці немає |
-| `Select` | — | вибір виконавця: аватар-ініціал + email; клавіатура (стрілки, Enter, Esc) — Base UI |
+| `Combobox` | — | вибір виконавця на запуску рану: тригер як у `Select`, у тригері й пунктах — лише текст email (фото в продукті немає, тож без аватарів-ініціалів), у спливаючому списку — поле «Search by email» і «No one matches.»; лише email, без ролей (AC-RUN-10, AC-VENDOR-02); список під полем, вирівняний по правому краю; висота списку — до `16.5rem` (≈ 7 пунктів), далі він гортається |
+| `DropdownMenu` | — | меню акаунта в хедері: `bg-popover` + `shadow-float`, пункти з підсвіткою `bg-accent`; «Theme» — `DropdownMenuSegmentedGroup`/`DropdownMenuSegment` (вигляд як у `ToggleGroup`, але пункти `menuitemradio`; меню після вибору не закривається); дія пункту («Sign out») надсилає форму поза спливаючим меню |
+| `Select` | — | поля «Parse a document»; тригер (і в `Combobox`) — «тиха заливка»: `bg-muted` без рамки й тіні, текст `font-medium`, на наведенні й відкритому списку — `bg-track`, на фокусі — кільце `ring`; список відкривається **під** полем і не ширший за потрібне (`alignItemWithTrigger={false}`), щоб не перекривати сусідні рядки таблиці; клавіатура (стрілки, Enter, Esc) — Base UI |
+| «Parse a document» | — | Від `xl` разом із «Saved values» — права колонка сторінки рану (`24rem`, від `2xl` — `28rem`), `sticky` під хедером (`top-20`), довгий вміст гортається всередині; до `xl` і для тих, хто блоку не бачить, — одна колонка. `Card @container` із шапкою `border-b`, як у секцій рану; одне поле-композер: `Textarea` без власної рамки (3 рядки, росте з текстом до `max-h-96`) + панель дій знизу — «Upload a text file» (`ghost` з іконкою; у вузькій картці — «Upload» і лічильник без «/ 20,000»), лічильник символів «N / 20,000» і «Propose values» (`secondary` `sm`); рамка й кільце фокусу — на всьому полі. Розкладка полів і позицій кошторису — за шириною картки (`@md:`), не вікна |
+| `ToggleGroup` | — | вибір одного з кількох коротких варіантів (лише «Theme» на сторінці входу): сегменти-іконки `size-7` на доріжці `bg-muted`, обраний — `bg-card` + `shadow-card`, `aria-pressed`; кожен сегмент — з `aria-label` і `Tooltip`; клавіатура (стрілки, Enter/Space) — Base UI |
+| Смуга прогресу (`ProgressBar`) | — | масштабна лінійка: `h-2`, `rounded-xs`, `bg-track`; перший дочірній елемент — заповнення кольором статусу (тест AC-DSYS-01), поверх — `scale-ticks` (`aria-hidden`): поділка кольору аркуша на кожну задачу (до 24, інакше чверті; змінна `--segments`); підпис «N of M done» над нею — `figures` |
+| `EmptyPlan` | — | ілюстрація порожнього стану: план порожньої кімнати лініями `text-input` (стіни, проріз дверей із пунктирною дугою, розмірна лінія), `aria-hidden`, 96×64; текст стану поруч дослівно з AC |
 | Підтвердження на місці | — | незворотна дія («Mark as done» для останньої обов'язкової задачі, AC-TASK-04/16): спливаюча панель `role="alertdialog"` під кнопкою — `bg-popover`, `border`, `shadow-float`, заголовок-питання з назвою задачі, текст наслідку «This cannot be undone», `Button` `secondary` «Cancel» (фокус на ньому) і `Button` `warning` «Confirm». Панель лишається всередині `<form>`, тому не модальна |
-| Редактор шаблону | — | секції — `Card`, задачі — рядки-сітка всередині; назви редагуються на місці (`Input` без рамки, рамка — на наведенні й фокусі; Enter/вихід зберігає, Esc скасовує); «Remove» — `ghost` з текстом/`aria-label` і підтвердженням на місці; додавання — рядок з пунктирною межею, на фокусі — суцільна межа `ring`. Порядок: перетягування за ручку `GripVertical` (миша/дотик) або Alt/⌥ + ↑/↓ з фокусом на рядку чи його полі (клавіатура, `aria-keyshortcuts`); рядок переміщується з анімацією 200 мс (лише transform, вимикається `prefers-reduced-motion`), фокус лишається на ньому |
+| Редактор шаблону | — | секції — `Card`, задачі — рядки-сітка всередині; назви редагуються на місці (`Input` без рамки, рамка — на наведенні й фокусі; Enter/вихід зберігає, Esc скасовує); «Remove» — `ghost` з текстом/`aria-label` і підтвердженням на місці; додавання — рядок з пунктирною межею, на фокусі — суцільна межа `ring`. Порядок: перетягування за ручку `GripVertical` (миша/дотик) або Alt/⌥ + ↑/↓ з фокусом на рядку чи його полі (клавіатура, `aria-keyshortcuts`); рядок переміщується з анімацією 200 мс (лише transform, вимикається `prefers-reduced-motion`), фокус лишається на ньому. Задачу можна перетягнути й в іншу секцію (під час перетягування на місці рядка — приглушений слот `bg-muted`, під курсором — копія рядка `bg-popover` + `shadow-float`); з клавіатури Alt/⌥ + ↑ з першого місця переносить її в кінець попередньої секції, Alt/⌥ + ↓ з останнього — на початок наступної. Остання клітинка рядка задачі — меню «⋯» (`ghost` `icon-sm`, `aria-label` «Actions for task “…”»): «Move to section» → інші секції і «Remove task» (`text-destructive`, з підтвердженням на місці); окремої колонки «Section» немає |
 | `AlertDialog` / `Dialog` | — | модальні діалоги без власної форми (поки не використовуються); тло — `bg-background/60` |
 | `Alert` | `destructive`, `default` | помилка форми — під полем чи над кнопкою дії, текст дослівно з AC; введене лишається в полях |
 
@@ -145,13 +215,13 @@ mistake») і жаргону. Працюють за робочим столом 
 
 | Стан | Як виглядає | Приклад тексту (дослівно з коду / AC) |
 |---|---|---|
-| Порожній список ранів | `Card` по центру замість таблиці: іконка-плашка `bg-accent`, повідомлення, посилання «Launch a template» (AC-DSYS-04) | «No runs yet. Launch a template to start one.» |
-| Немає шаблонів | `text-sm text-muted-foreground` у `Card`, без дії (шаблони готує адміністратор) | «No templates yet. An administrator prepares templates before they can be launched.» |
+| Порожній список ранів | `Card` по центру замість таблиці: `EmptyPlan`, повідомлення і посилання «Launch a template» (AC-DSYS-04) | «No runs yet. Launch a template to start one.» |
+| Немає шаблонів | `EmptyPlan` і `text-sm text-muted-foreground` у `Card`, без дії (шаблони готує адміністратор) | «No templates yet. An administrator prepares templates before they can be launched.» |
 | Помилка дії | `Alert` `destructive` під полем; поля зберігають введене | «Enter a case name» · «Case name must be at most 100 characters» (AC-RUN-03, AC-RUN-07) |
 | Помилка входу | `Alert` `destructive` над «Sign in» | «Wrong email or password. Check them and try again.» |
-| Відмова в доступі | сторінка без даних рану: лише заголовок і посилання назад | «Run not found» (AC-TASK-10: чужий ран не відрізняється від неіснуючого) |
+| Відмова в доступі / не знайдено | `NotFoundState` у каркасі застосунку (хедер, сайдбар, крихти «… › Not found»): посилання назад і `Card` по центру із заголовком `text-title` та поясненням `text-sm text-muted-foreground`; без даних рану чи шаблону. Так само `not-found.tsx` рану, шаблону й невідомої адреси | «Run not found» (AC-TASK-10: чужий ран не відрізняється від неіснуючого) · «Template not found» · «Page not found» |
 | Відмова дії | текст `text-destructive` під кнопкою в рядку, стан задачі не змінюється | «Only the task's assignee, the run manager, or an administrator can mark a task as done» (AC-TASK-03) |
-| Завантаження | `.skeleton` лише на місці даних (рядки таблиць, значення карток); каркас, заголовки, кнопки й навігація видно одразу; `aria-busy` + прихований «Loading…» | — |
+| Завантаження | `.skeleton` лише на місці даних (рядки таблиць, значення карток); каркас, заголовки, кнопки й навігація видно одразу; `aria-busy` + прихований «Loading…». Скелетон повторює розкладку готової сторінки (сторінка рану — ті самі `TaskSection` і класи клітинок), тож після завантаження нічого не зсувається; кнопка в рядку — обрисом, а не суцільною плашкою. Пошта й роль у хедері під час завантаження — останні відомі в цій вкладці, без скелетона | — |
 | Успіх | без тостів і спливних вікон (PM): змінений стан видно на місці (задача «done», прогрес «N of M done») | «3 of 5 done» · «Version 2 saved» (приклад PM) |
 | Вимкнена дія | `disabled` (`opacity-50`) + причина поруч текстом | — |
 
@@ -165,7 +235,7 @@ mistake») і жаргону. Працюють за робочим столом 
 - Статус ніколи не лише кольором — у бейджі завжди текст; виконана задача ще й закреслена.
 - Смуга прогресу — `role="progressbar"` з `aria-valuetext` («3 of 5 done»).
 - Колонка без видимого заголовка (дія в рядку) має `sr-only` заголовок; кнопка «Launch» у рядку — `sr-only` назву шаблону.
-- `prefers-reduced-motion: reduce` вимикає відблиск скелетонів, анімації появи й переміщення рядків.
+- `prefers-reduced-motion: reduce` вимикає відблиск скелетонів, анімації появи (зокрема на сторінці входу) й переміщення рядків.
 - Усе, що робиться мишею, робиться й з клавіатури: перетягування рядків має альтернативу Alt/⌥ + ↑/↓ (системні Ctrl+↑/↓ на macOS не займаємо);
   рядок редактора фокусується сам (`tabIndex=0`, кільце `ring` всередині рядка).
 
@@ -178,9 +248,12 @@ mistake») і жаргону. Працюють за робочим столом 
 | `text-sm text-muted-foreground` для допоміжного | `text-xs text-muted-foreground` («small grey text») |
 | `<Button>` / `buttonVariants()` з потрібним варіантом | власний `<button className="rounded-md bg-…">` у сторінці |
 | дані — `Table` у `Card` | список карток-плиток для табличних даних |
-| `shadow-card`, межа `border` | `shadow-[0_2px_16px_rgba(…)]`, градієнти, пастельні заливки |
+| межа `border` на картці, `shadow-card` — лише на кнопках і полях | межа й тінь разом на картці, `shadow-[0_2px_16px_rgba(…)]`, градієнти, пастельні заливки |
 | `text-title font-semibold` у `PageHeader` | `text-[1.75rem] tracking-[-0.03em]` |
-| `<Badge variant="done">done</Badge>` | зелена крапка без тексту |
+| `<Badge variant="done">done</Badge>` — текст і колір, без крапки | зелена крапка без тексту чи крапка поруч із текстом |
+| цифри й дати — `figures`; решта тексту — гротеском | моно для назв, підписів, кнопок |
+| сітка кальки — лише фон робочої області під аркушами | сітка всередині карток, під текстом таблиць чи на кнопках |
+| умовні позначення креслення там, де вони щось значать (розмірна лінія — межа заголовка, поділки — задачі) | декоративні «креслярські» прикраси без змісту, анімовані лінії |
 | один `default`-`Button` на екран | дві індиго-кнопки поруч |
 | новий пункт навігації — лише для наявної сторінки | пункти «на майбутнє» без сторінки |
 | новий токен через розділ 9 | новий колір «лише для цієї сторінки» або сира палітра, перенесена в `src/components/ui` |

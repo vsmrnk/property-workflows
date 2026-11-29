@@ -51,8 +51,8 @@ export default async function TemplateVersionsPage({ params }: PageProps<"/templ
             <TableBody>
               {(versions ?? []).map((v) => (
                 <TableRow key={v.number} data-testid="version">
-                  <TableCell className="pl-5 font-medium tabular-nums">{versionLabel(v.number)}</TableCell>
-                  <TableCell className="tabular-nums">{formatSavedAt(v.created_at)}</TableCell>
+                  <TableCell className="pl-5 font-medium figures">{versionLabel(v.number)}</TableCell>
+                  <TableCell className="figures">{formatSavedAt(v.created_at)}</TableCell>
                   <TableCell className="pr-5 text-muted-foreground">{v.author?.email ?? "—"}</TableCell>
                 </TableRow>
               ))}

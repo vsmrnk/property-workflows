@@ -13,12 +13,16 @@ import {
   taskSummary,
   versionLabel,
 } from "@/lib/templates/format";
-import { AccessDenied, AppShell, Card, Icon, PageHeader } from "../_components/ui";
+import { AccessDenied, AppShell, Card, EmptyPlan, Icon, PageHeader } from "../_components/ui";
 
 // Список шаблонів (design.md impl-template-versions, U2): адміністратор бачить усі шаблони й позначку
 // «Unpublished changes», менеджер — лише збережені шаблони в поточній версії, без позначки (RLS, AC-EDITOR-02).
 // Назва для адміністратора — незбережена нова назва, якщо вона є (impl-template-versions-2 D1); менеджер відкриває
 // шаблон на сторінці для читання (U1). Порожній список — повідомлення замість таблиці (AC-EDITOR-17, U2).
+// На телефоні рядок — блок, як рядок задачі на сторінці рану: назва на всю ширину, під нею версія й кнопки. Інакше
+// Edit, Versions і Launch не вміщались, і таблиця ховала їх за краєм картки.
+const MOBILE_ROW = "max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:px-5 max-sm:py-3";
+
 export default async function TemplatesPage() {
   const { supabase, user } = await currentUser();
   if (!user) redirect("/login");
@@ -53,6 +57,7 @@ export default async function TemplatesPage() {
       />
       {(templates ?? []).length === 0 ? (
         <Card className="flex flex-col items-center gap-3 px-6 py-10 text-center" data-testid="templates-empty">
+          <EmptyPlan />
           <p className="text-sm text-muted-foreground">{isAdmin ? NO_TEMPLATES_ADMIN : NO_TEMPLATES_MANAGER}</p>
           {isAdmin ? (
             <Link href="/templates/new" className={buttonVariants({ variant: "secondary", size: "sm" })}>
@@ -63,11 +68,11 @@ export default async function TemplatesPage() {
       ) : (
         <Card>
           <Table data-testid="templates">
-            <TableHeader>
+            <TableHeader className="max-sm:sr-only">
               <TableRow>
                 <TableHead className="pl-5">Template</TableHead>
                 <TableHead>Version</TableHead>
-                <TableHead className="hidden text-right sm:table-cell">Tasks</TableHead>
+                <TableHead className="text-right">Tasks</TableHead>
                 <TableHead className="pr-5 text-right">
                   <span className="sr-only">Actions</span>
                 </TableHead>
@@ -78,12 +83,9 @@ export default async function TemplatesPage() {
                 const tasks = publishedSections(t.published_sections).flatMap((s) => s.tasks);
                 const name = (isAdmin && t.template_drafts?.name) || t.name;
                 return (
-                  <TableRow key={t.id}>
-                    <TableCell className="pl-5">
+                  <TableRow key={t.id} className={MOBILE_ROW}>
+                    <TableCell className="pl-5 max-sm:min-w-0 max-sm:basis-full max-sm:p-0 max-sm:whitespace-normal">
                       <span className="flex flex-wrap items-center gap-2.5 font-medium">
-                        <span className="grid size-7 place-items-center rounded-md bg-accent text-accent-foreground">
-                          <Icon name="list" className="size-4" />
-                        </span>
                         {isAdmin ? (
                           name
                         ) : (
@@ -98,11 +100,11 @@ export default async function TemplatesPage() {
                         ) : null}
                       </span>
                     </TableCell>
-                    <TableCell className="tabular-nums">{t.current_version ? versionLabel(t.current_version) : "—"}</TableCell>
-                    <TableCell className="hidden text-right text-muted-foreground tabular-nums sm:table-cell">
+                    <TableCell className="figures max-sm:p-0 max-sm:text-muted-foreground">{t.current_version ? versionLabel(t.current_version) : "—"}</TableCell>
+                    <TableCell className="figures text-right text-muted-foreground max-sm:p-0">
                       {t.current_version ? taskSummary(tasks.length, tasks.filter((x) => x.required).length) : "—"}
                     </TableCell>
-                    <TableCell className="pr-5">
+                    <TableCell className="pr-5 max-sm:ml-auto max-sm:p-0">
                       <span className="flex justify-end gap-2">
                         {isAdmin ? (
                           <Link href={`/templates/${t.id}/edit`} className={buttonVariants({ variant: "outline", size: "sm" })}>
@@ -110,7 +112,7 @@ export default async function TemplatesPage() {
                           </Link>
                         ) : null}
                         {isAdmin ? (
-                          <Link href={`/templates/${t.id}/versions`} className={buttonVariants({ variant: "ghost", size: "sm" })}>
+                          <Link href={`/templates/${t.id}/versions`} className={buttonVariants({ variant: "outline", size: "sm" })}>
                             Versions<span className="sr-only"> of “{name}”</span>
                           </Link>
                         ) : null}

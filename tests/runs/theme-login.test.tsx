@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 // Тема й повернення після входу (impl-template-versions-2 U5–U6): вибір «Theme», скрипт у <head>, токени темної теми
-// для статусів, next після входу. Supabase підмінений; Base UI Select — справжній.
+// для статусів, next після входу. Supabase підмінений; Base UI ToggleGroup — справжній.
 import { readFileSync } from "node:fs";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
@@ -42,6 +42,12 @@ function setSystem(dark: boolean) {
     removeEventListener: () => {},
   })) as unknown as typeof window.matchMedia;
 }
+// Що показує вибір «Theme»: назва єдиного натиснутого сегмента.
+function pressed() {
+  const on = within(screen.getByRole("group", { name: "Theme" })).getAllByRole("button", { pressed: true });
+  expect(on).toHaveLength(1);
+  return on[0].getAttribute("aria-label");
+}
 // Відкрити сторінку: скрипт із <head> до першого малювання (src/app/layout.tsx).
 const openPage = () => new Function(THEME_SCRIPT)();
 
@@ -57,20 +63,17 @@ describe("theme", () => {
     openPage();
     expect(document.documentElement.dataset.theme).toBe("dark");
     render(<ThemeSelect />);
-    expect(screen.getByRole("combobox", { name: "Theme" }).textContent).toContain("System");
+    expect(pressed()).toBe("System");
   });
 
   it("AC-DSYS-06: обрана «Light» на темному пристрої — світла тема й «Light» до і після повторного відкриття", async () => {
     setSystem(true);
     openPage();
     render(<ThemeSelect />);
-    fireEvent.click(screen.getByRole("combobox", { name: "Theme" }));
-    const light = await screen.findByRole("option", { name: "Light" });
-    light.focus();
-    fireEvent.keyDown(light, { key: "Enter" });
+    fireEvent.click(within(screen.getByRole("group", { name: "Theme" })).getByRole("button", { name: "Light" }));
     await waitFor(() => expect(document.documentElement.dataset.theme).toBe("light"));
     expect(document.documentElement.dataset.theme).toBe("light");
-    expect(screen.getByRole("combobox", { name: "Theme" }).textContent).toContain("Light");
+    expect(pressed()).toBe("Light");
 
     // Закрити браузер і відкрити знову: на пристрої лишається лише localStorage.
     cleanup();
@@ -78,7 +81,7 @@ describe("theme", () => {
     openPage();
     expect(document.documentElement.dataset.theme).toBe("light");
     render(<ThemeSelect />);
-    expect(screen.getByRole("combobox", { name: "Theme" }).textContent).toContain("Light");
+    expect(pressed()).toBe("Light");
 
     // Вибір в іншій вкладці того самого пристрою — ця вкладка теж змінює тему, а не лише назву вибору.
     localStorage.setItem("theme", "dark");
@@ -86,7 +89,7 @@ describe("theme", () => {
       window.dispatchEvent(new StorageEvent("storage", { key: "theme", newValue: "dark" }));
     });
     expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(screen.getByRole("combobox", { name: "Theme" }).textContent).toContain("Dark");
+    expect(pressed()).toBe("Dark");
   });
 
   it("AC-DSYS-07: у темній темі «in progress» синім і «completed» зеленим зі словом поруч, контраст ≥ 4.5", () => {

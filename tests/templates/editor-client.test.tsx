@@ -3,7 +3,7 @@
 // підмінені: тест перевіряє, що бачить адміністратор і чи редактор надсилає дію, а не базу.
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addTask, removeSection } from "@/app/templates/[id]/edit/actions";
+import { addTask, moveTaskToSection, removeSection, reorderTasks } from "@/app/templates/[id]/edit/actions";
 import { Editor } from "@/app/templates/[id]/edit/editor";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
@@ -44,6 +44,35 @@ const renderEditor = () =>
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+});
+
+const row = (taskId: string) => document.querySelector<HTMLElement>(`[data-task-id="${taskId}"]`)!;
+const sectionOf = (taskId: string) => row(taskId).closest("[data-testid=editor-section]")?.getAttribute("aria-label");
+
+describe("Редактор: перенесення задачі в іншу секцію з клавіатури", () => {
+  it("AC-EDITOR-28: Alt+↓ на останній задачі «Before move-in» — вона стає першою в «Move-in day»", async () => {
+    renderEditor();
+    fireEvent.keyDown(row("a1"), { key: "ArrowDown", altKey: true });
+    await waitFor(() => expect(moveTaskToSection).toHaveBeenCalledWith("tpl", "a1", "s2"));
+    await waitFor(() => expect(reorderTasks).toHaveBeenCalledWith("tpl", "s2", ["a1", "b0", "b1", "b2"]));
+    expect(sectionOf("a1")).toBe("Move-in day");
+    expect(document.activeElement).toBe(row("a1"));
+  });
+
+  it("AC-EDITOR-28: Alt+↑ на першій задачі «Move-in day» — вона стає останньою в «Before move-in», без окремого запису порядку", async () => {
+    renderEditor();
+    fireEvent.keyDown(row("b0"), { key: "ArrowUp", altKey: true });
+    await waitFor(() => expect(moveTaskToSection).toHaveBeenCalledWith("tpl", "b0", "s1"));
+    expect(reorderTasks).not.toHaveBeenCalled();
+    expect(sectionOf("b0")).toBe("Before move-in");
+  });
+
+  it("AC-EDITOR-28: Alt+↑ на першій задачі першої секції — нічого не переноситься", () => {
+    renderEditor();
+    fireEvent.keyDown(row("a0"), { key: "ArrowUp", altKey: true });
+    expect(moveTaskToSection).not.toHaveBeenCalled();
+    expect(reorderTasks).not.toHaveBeenCalled();
+  });
 });
 
 describe("template editor in the browser", () => {

@@ -23,7 +23,7 @@ import {
 } from "@/lib/documents/format";
 import type { ProposeState } from "@/lib/documents/service";
 import { cn } from "@/lib/utils";
-import { Card } from "../../_components/ui";
+import { Card, Icon } from "../../_components/ui";
 import { proposeValues, saveValues } from "./document-actions";
 
 // Блок «Parse a document» на сторінці рану (design.md U2–U8). Бачить його лише той, кому база дозволяє
@@ -44,7 +44,6 @@ export function ParseDocumentBlock({ runId }: { runId: string }) {
   const textId = useId();
 
   const current = !reading && state.kind !== "idle" && state.id !== closed ? state : null;
-  const reviewing = current?.kind === "proposed" || current?.kind === "unavailable";
 
   const reset = () => {
     if (current) setClosed(current.id);
@@ -53,47 +52,64 @@ export function ParseDocumentBlock({ runId }: { runId: string }) {
   };
 
   return (
-    <Card className="p-5" data-testid="parse-document">
-      <h2 className="text-base font-semibold">Parse a document</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Paste a maintenance request or an estimate. The assistant proposes values; nothing is saved until you check them and
-        select «Save values».
-      </p>
+    <Card className="@container" data-testid="parse-document">
+      {/* Шапка — як у секцій рану й «Saved values»: однакові картки на одній сторінці. */}
+      <div className="border-b border-border px-5 py-3">
+        <h2 className="text-sm font-semibold">Parse a document</h2>
+      </div>
+      <div className="p-5">
+        <p className="max-w-prose text-sm text-muted-foreground">
+          Paste a maintenance request or an estimate. The assistant proposes values; nothing is saved until you check
+          them and select “Save values”.
+        </p>
 
-      <form action={propose} onSubmit={() => setProposedText(text)} className="mt-4 grid gap-4">
-        <div className="grid gap-1.5">
+        <form action={propose} onSubmit={() => setProposedText(text)} className="mt-4 grid max-w-3xl gap-1.5">
           <Label htmlFor={textId}>{DOC_MESSAGES.PASTE_TEXT}</Label>
-          <Textarea
-            id={textId}
-            name="text"
-            value={text}
-            maxLength={MAX_DOCUMENT_CHARS}
-            onChange={(e) => setText(e.target.value)}
-            rows={6}
-          />
+          {/* Одне поле з панеллю дій знизу: завантаження файлу, лічильник символів і «Propose values» — біля тексту, до
+              якого вони стосуються. Рамка й фокус — як у Textarea (border-input, ring), лише на всьому полі. */}
+          <div className="rounded-md border border-input bg-card shadow-card transition-colors has-[textarea:focus-visible]:border-ring has-[textarea:focus-visible]:ring-3 has-[textarea:focus-visible]:ring-ring/15">
+            <Textarea
+              id={textId}
+              name="text"
+              value={text}
+              maxLength={MAX_DOCUMENT_CHARS}
+              onChange={(e) => setText(e.target.value)}
+              rows={3}
+              // Сюди вставляють чужий документ до 20 000 символів — перевірка граматики розширенням (Grammarly)
+              // тут не потрібна, а її обробники на кожну клавішу псують INP поля (замір: наші — до 10 мс).
+              data-gramm="false"
+              data-gramm_editor="false"
+              data-enable-grammarly="false"
+              className="max-h-96 min-h-20 resize-none rounded-b-none border-0 bg-transparent shadow-none focus-visible:ring-0"
+            />
+            <div className="flex flex-wrap items-center gap-1 border-t border-border p-2 @md:gap-2">
+              <UploadButton
+                onText={(t) => {
+                  setFileError(null);
+                  setText(t);
+                }}
+                onError={setFileError}
+              />
+              <span className="figures ml-auto px-1 text-sm text-muted-foreground">
+                {text.length.toLocaleString("en-US")}
+                <span className="@max-md:sr-only"> / {MAX_DOCUMENT_CHARS.toLocaleString("en-US")}</span>
+                <span className="sr-only"> characters</span>
+              </span>
+              <Button type="submit" variant="secondary" size="sm" disabled={reading}>
+                Propose values
+              </Button>
+            </div>
+          </div>
+        </form>
+        <div className="mt-4 grid gap-4 empty:hidden">
+          {reading ? (
+            <p role="status" className="text-sm text-muted-foreground">
+              {DOC_MESSAGES.READING}
+            </p>
+          ) : null}
+          {fileError ? <Alert variant="destructive">{fileError}</Alert> : null}
+          {current ? <Outcome state={current} runId={runId} onDone={reset} /> : null}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button type="submit" variant={reviewing ? "secondary" : "default"} disabled={reading}>
-            Propose values
-          </Button>
-          <UploadButton
-            onText={(t) => {
-              setFileError(null);
-              setText(t);
-            }}
-            onError={setFileError}
-          />
-        </div>
-      </form>
-
-      <div className="mt-4 grid gap-4 empty:hidden">
-        {reading ? (
-          <p role="status" className="text-sm text-muted-foreground">
-            {DOC_MESSAGES.READING}
-          </p>
-        ) : null}
-        {fileError ? <Alert variant="destructive">{fileError}</Alert> : null}
-        {current ? <Outcome state={current} runId={runId} onDone={reset} /> : null}
       </div>
     </Card>
   );
@@ -119,11 +135,16 @@ function UploadButton({ onText, onError }: { onText: (text: string) => void; onE
     <label
       htmlFor={id}
       className={cn(
-        buttonVariants({ variant: "outline" }),
-        "cursor-pointer has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring has-[:focus-visible]:ring-offset-2",
+        buttonVariants({ variant: "ghost", size: "sm" }),
+        "cursor-pointer text-muted-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
       )}
     >
-      Upload a text file
+      <Icon name="upload" />
+      {/* У вузькій картці (телефон, права колонка) коротко — щоб панель дій лишалась одним рядком; підпис для читача екрана повний. Одним елементом,
+          інакше gap кнопки стає між «Upload» і рештою. */}
+      <span>
+        Upload<span className="@max-md:sr-only"> a text file</span>
+      </span>
       <input id={id} type="file" accept=".txt,text/plain" className="sr-only" onChange={readFile} />
     </label>
   );
@@ -201,7 +222,7 @@ function ReviewForm({ runId, initial, proposed, onDone }: { runId: string; initi
       </Field>
 
       {type === "maintenance_request" ? (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @md:grid-cols-2">
           <Field label="Phone" id={`${id}-phone`} notFound={notFound("phone")}>
             <Input id={`${id}-phone`} value={values.phone} onChange={(e) => set("phone")(e.target.value)} aria-describedby={notFound("phone")} />
           </Field>
@@ -215,7 +236,7 @@ function ReviewForm({ runId, initial, proposed, onDone }: { runId: string; initi
               describedBy={notFound("category")}
             />
           </Field>
-          <Field label="Description" id={`${id}-description`} notFound={notFound("description")} className="sm:col-span-2">
+          <Field label="Description" id={`${id}-description`} notFound={notFound("description")} className="@md:col-span-2">
             <Textarea
               id={`${id}-description`}
               value={values.description}
@@ -245,8 +266,8 @@ function ReviewForm({ runId, initial, proposed, onDone }: { runId: string; initi
             {rows.map((row, index) => {
               const n = index + 1;
               return (
-                <div key={row.key} className="flex items-center gap-2">
-                  <Input aria-label={`Item ${n}`} className="flex-1" value={row.name} onChange={(e) => setRow(row.key, "name", e.target.value)} />
+                <div key={row.key} className="flex flex-wrap items-center gap-2 @md:flex-nowrap">
+                  <Input aria-label={`Item ${n}`} className="basis-full @md:flex-1 @md:basis-auto" value={row.name} onChange={(e) => setRow(row.key, "name", e.target.value)} />
                   <Input
                     aria-label={`Quantity ${n}`}
                     inputMode="decimal"
@@ -354,7 +375,7 @@ function Choice({
       <SelectTrigger id={id} aria-label={label} aria-describedby={describedBy} className="w-full">
         <SelectValue>{(v: string | null) => options.find((o) => o.value === v)?.label ?? "Choose…"}</SelectValue>
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent alignItemWithTrigger={false} align="start" className="min-w-(--anchor-width)">
         {options.map((o) => (
           <SelectItem key={o.value} value={o.value}>
             {o.label}

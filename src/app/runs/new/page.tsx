@@ -56,11 +56,15 @@ async function launchTemplate(templateId: string, meId: string, shell: Shell) {
   }));
 
   return (
-    <AppShell email={shell.email} role={shell.role} crumbs={[{ label: "Templates", href: "/templates" }, { label: name ?? "Template" }]}>
+    <AppShell email={shell.email} role={shell.role} crumbs={[{ label: "Runs", href: "/" }, { label: "Launch a template", href: "/runs/new" }, { label: name ?? "Template" }]}>
       <PageHeader
         title={`Launch “${name ?? "template"}”`}
         description={
-          launchable ? `${versionLabel(launchable.current_version!)} · Name the case and choose who does each task.` : undefined
+          launchable ? (
+            <>
+              <span className="figures">{versionLabel(launchable.current_version!)}</span> · Name the case and choose who does each task.
+            </>
+          ) : undefined
         }
       />
       {launchable ? (
@@ -107,7 +111,7 @@ async function chooseTemplate(shell: Shell) {
                     </span>
                   )}
                 </TableCell>
-                <TableCell className="tabular-nums">{t.current_version ? versionLabel(t.current_version) : "—"}</TableCell>
+                <TableCell className="figures">{t.current_version ? versionLabel(t.current_version) : "—"}</TableCell>
                 <TableCell className="pr-5 text-right">
                   {t.current_version ? (
                     <Link href={`/runs/new?template=${t.id}`} className={buttonVariants({ variant: "secondary", size: "sm" })}>
