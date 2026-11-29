@@ -2,13 +2,14 @@ import { Badge } from "@/components/ui/badge";
 import { Icon } from "../_components/ui";
 
 // Вигаданий ран для сторінки входу: показує, що робить застосунок, і не є даними жодного рану (AC-DSYS-03).
+// Назви навмисно не збігаються з жодним шаблоном, секцією, задачею чи раном сида (AC-EDITOR-09 шукає їх на сторінці).
 // Тому — без data-testid і без role="progressbar", прихований від допоміжних технологій і підписаний «Example run».
 const TASKS = [
-  { name: "Hand over the keys", done: true },
-  { name: "Record the meter readings", done: true },
-  { name: "Check the inventory list", done: true },
-  { name: "Sign the move-in report", done: false },
-  { name: "Send the welcome letter", done: false },
+  { name: "Agree on the final walkthrough", done: true },
+  { name: "Collect all key sets", done: true },
+  { name: "Photograph the rooms", done: true },
+  { name: "Settle the deposit", done: false },
+  { name: "Update the listing", done: false },
 ];
 
 export function RunExample() {
@@ -17,9 +18,9 @@ export function RunExample() {
     <figure aria-hidden="true" className="flex w-full max-w-md flex-col gap-3 select-none">
       <div className="rounded-card border border-border bg-card">
         <div className="flex flex-col gap-3 border-b border-border p-5">
-          <span className="text-sm text-muted-foreground">Tenant move-in · v3</span>
+          <span className="text-sm text-muted-foreground">Tenant move-out · v2</span>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold">Apartment 12, move-in</span>
+            <span className="font-semibold">Apartment 7, move-out</span>
             <Badge variant="progress">in progress</Badge>
           </div>
           <div className="flex flex-col gap-1.5">
