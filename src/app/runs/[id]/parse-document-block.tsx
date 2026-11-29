@@ -90,7 +90,7 @@ export function ParseDocumentBlock({ runId }: { runId: string }) {
                 }}
                 onError={setFileError}
               />
-              <span className="ml-auto px-1 text-sm text-muted-foreground tabular-nums">
+              <span className="figures ml-auto px-1 text-sm text-muted-foreground">
                 {text.length.toLocaleString("en-US")}
                 <span className="@max-md:sr-only"> / {MAX_DOCUMENT_CHARS.toLocaleString("en-US")}</span>
                 <span className="sr-only"> characters</span>

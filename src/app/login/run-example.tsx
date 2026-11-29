@@ -24,17 +24,18 @@ export function RunExample() {
     <figure aria-hidden="true" className="login-rise w-full select-none [--rise-delay:120ms]">
       <div className="rounded-card border border-border bg-card">
         <div className="flex flex-col gap-3 border-b border-border p-5">
-          <span className="text-sm text-muted-foreground">Tenant move-out · v2</span>
+          <span className="text-sm text-muted-foreground">Tenant move-out · <span className="figures">v2</span></span>
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-semibold">Apartment 7, move-out</span>
             <Badge variant="progress">in progress</Badge>
           </div>
           <div className="flex flex-col gap-1.5">
-            <span className="text-sm font-medium tabular-nums">
+            <span className="figures text-sm font-medium">
               {done} of {TASKS.length} tasks done
             </span>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-track">
-              <div className="run-fill h-full w-3/5 rounded-full bg-status-progress-foreground" />
+            <div className="relative h-2 w-full overflow-hidden rounded-xs bg-track">
+              <div className="run-fill h-full w-3/5 bg-status-progress-foreground" />
+              <span className="scale-ticks absolute inset-0 [--segments:5]" />
             </div>
           </div>
         </div>

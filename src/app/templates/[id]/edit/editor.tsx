@@ -432,7 +432,7 @@ function SectionBlock({
                   className="flex items-center gap-2 rounded-t-card border-b border-border py-3 pr-3 pl-2 outline-none sm:pr-5 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset"
                 >
                   <DragHandle label={`Reorder section “${section.name}”`} {...handle} />
-                  <span className="shrink-0 text-sm text-muted-foreground tabular-nums">Section {index + 1}</span>
+                  <span className="figures shrink-0 text-sm text-muted-foreground">Section {index + 1}</span>
                   <InlineName
                     key={section.name}
                     action={renameSection.bind(null, templateId, section.id)}
@@ -441,7 +441,7 @@ function SectionBlock({
                     name={section.name}
                     className="max-w-md font-semibold"
                   />
-                  <span className="hidden shrink-0 text-sm text-muted-foreground tabular-nums sm:inline">
+                  <span className="figures hidden shrink-0 text-sm text-muted-foreground sm:inline">
                     {taskSummary(tasks.length, required)}
                   </span>
                   <RemoveButton subject={`section “${section.name}”`} onClick={ask} />
@@ -604,7 +604,7 @@ function TaskRow({
               <span role="cell">
                 <DragHandle label={`Reorder task “${task.name}”`} {...handle} />
               </span>
-              <span role="cell" className={cn(NUMBER_COL, "text-sm text-muted-foreground tabular-nums")}>
+              <span role="cell" className={cn(NUMBER_COL, "figures text-sm text-muted-foreground")}>
                 {index + 1}
               </span>
               <span role="cell" className="min-w-0">

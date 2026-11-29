@@ -107,7 +107,7 @@ async function chooseTemplate(shell: Shell) {
                     </span>
                   )}
                 </TableCell>
-                <TableCell className="tabular-nums">{t.current_version ? versionLabel(t.current_version) : "—"}</TableCell>
+                <TableCell className="figures">{t.current_version ? versionLabel(t.current_version) : "—"}</TableCell>
                 <TableCell className="pr-5 text-right">
                   {t.current_version ? (
                     <Link href={`/runs/new?template=${t.id}`} className={buttonVariants({ variant: "secondary", size: "sm" })}>

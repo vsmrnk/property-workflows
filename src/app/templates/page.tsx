@@ -13,7 +13,7 @@ import {
   taskSummary,
   versionLabel,
 } from "@/lib/templates/format";
-import { AccessDenied, AppShell, Card, Icon, PageHeader } from "../_components/ui";
+import { AccessDenied, AppShell, Card, EmptyPlan, Icon, PageHeader } from "../_components/ui";
 
 // Список шаблонів (design.md impl-template-versions, U2): адміністратор бачить усі шаблони й позначку
 // «Unpublished changes», менеджер — лише збережені шаблони в поточній версії, без позначки (RLS, AC-EDITOR-02).
@@ -57,6 +57,7 @@ export default async function TemplatesPage() {
       />
       {(templates ?? []).length === 0 ? (
         <Card className="flex flex-col items-center gap-3 px-6 py-10 text-center" data-testid="templates-empty">
+          <EmptyPlan />
           <p className="text-sm text-muted-foreground">{isAdmin ? NO_TEMPLATES_ADMIN : NO_TEMPLATES_MANAGER}</p>
           {isAdmin ? (
             <Link href="/templates/new" className={buttonVariants({ variant: "secondary", size: "sm" })}>
@@ -99,8 +100,8 @@ export default async function TemplatesPage() {
                         ) : null}
                       </span>
                     </TableCell>
-                    <TableCell className="tabular-nums max-sm:p-0 max-sm:text-muted-foreground">{t.current_version ? versionLabel(t.current_version) : "—"}</TableCell>
-                    <TableCell className="hidden text-right text-muted-foreground tabular-nums sm:table-cell">
+                    <TableCell className="figures max-sm:p-0 max-sm:text-muted-foreground">{t.current_version ? versionLabel(t.current_version) : "—"}</TableCell>
+                    <TableCell className="figures hidden text-right text-muted-foreground sm:table-cell">
                       {t.current_version ? taskSummary(tasks.length, tasks.filter((x) => x.required).length) : "—"}
                     </TableCell>
                     <TableCell className="pr-5 max-sm:ml-auto max-sm:p-0">

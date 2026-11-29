@@ -39,7 +39,7 @@ export async function vendorHome({ supabase, email }: { supabase: Client; email:
                   <TableCell>
                     <RunStatusBadge status={run.status} />
                   </TableCell>
-                  <TableCell className="pr-5 tabular-nums" data-testid="your-tasks">
+                  <TableCell className="pr-5 figures" data-testid="your-tasks">
                     {yourTasksLabel(run.my_done, run.my_total)}
                   </TableCell>
                 </TableRow>

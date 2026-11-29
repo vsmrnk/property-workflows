@@ -32,11 +32,14 @@ export function SidebarNav({
             key={href}
             href={href}
             aria-current={current ? "page" : undefined}
+            // Активний пункт — заливка й лінія чорнилом по краю (як обраний шар на кресленні): ліворуч у сайдбарі,
+            // знизу в рядку навігації на телефоні.
             className={cn(
-              "flex h-9 shrink-0 items-center gap-2.5 rounded-md px-2.5 text-sm font-medium transition-colors",
+              "relative flex h-9 shrink-0 items-center gap-2.5 rounded-sm px-2.5 text-sm font-medium transition-colors",
               current
-                ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground"
+                ? "bg-sidebar-accent font-semibold text-sidebar-accent-foreground before:absolute before:bg-foreground"
                 : "text-sidebar-foreground hover:bg-muted hover:text-foreground",
+              current && (orientation === "vertical" ? "before:inset-y-1.5 before:left-0 before:w-0.5" : "before:inset-x-2 before:bottom-0 before:h-0.5"),
             )}
           >
             <Icon className="size-4" aria-hidden="true" />

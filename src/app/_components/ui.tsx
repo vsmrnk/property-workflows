@@ -1,6 +1,6 @@
 import { Check, ChevronLeft, ChevronRight, FileUp, Plus, User } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card as UiCard } from "@/components/ui/card";
@@ -21,9 +21,35 @@ export function Icon({ name, className = "size-4" }: { name: keyof typeof ICONS;
   return <Glyph className={className} aria-hidden="true" />;
 }
 
-/** Знак продукту: лише назва, без іконки-плашки (акцентний колір — лише для основної дії). */
+/**
+ * Знак продукту: фасад будинку тонкою лінією з позначкою виконаної задачі всередині — нерухомість і процес одним
+ * штрихом — і назва звуженим гротеском, як напис у штампі креслення. Колір — чорнило (акцент лише для основної дії).
+ */
 export function Brand() {
-  return <span className="text-sm font-semibold tracking-tight">Property Workflows</span>;
+  return (
+    <span className="flex items-center gap-2">
+      <svg viewBox="0 0 20 20" className="size-5 shrink-0" fill="none" stroke="currentColor" aria-hidden="true">
+        <path d="M2.75 9 10 2.75 17.25 9v8.25H2.75Z" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="m6.75 12.25 2.25 2.25 4.25-4.75" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <span className="text-[0.9375rem] font-semibold tracking-tight font-stretch-semi-condensed">Property Workflows</span>
+    </span>
+  );
+}
+
+/**
+ * Порожній стан: план порожньої кімнати — стіни, проріз дверей із дугою відчинення і розмірна лінія над ним
+ * (умовні позначення креслення). Декоративний, тож прихований від читача екрана; текст стану поруч.
+ */
+export function EmptyPlan() {
+  return (
+    <svg viewBox="0 0 96 64" className="h-16 w-24 text-input" fill="none" stroke="currentColor" aria-hidden="true">
+      <path d="M8 7h80M8 4v6M88 4v6" strokeWidth="1" />
+      <path d="M56 58H8V16h80v42H74" strokeWidth="2" strokeLinejoin="miter" />
+      <path d="M56 58V40" strokeWidth="1.25" />
+      <path d="M56 40a18 18 0 0 1 18 18" strokeWidth="1" strokeDasharray="2 2.5" />
+    </svg>
+  );
 }
 
 export type Crumb = { label: string; href?: string };
@@ -55,7 +81,7 @@ export function AppShell({
     <div className="flex min-h-svh">
       <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">
         <div className="flex h-14 items-center border-b border-sidebar-border px-4">
-          <Link href="/" className="rounded-md">
+          <Link href="/" className="rounded-sm">
             <Brand />
           </Link>
         </div>
@@ -64,7 +90,7 @@ export function AppShell({
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col bg-drafting">
         <header className="sticky top-0 z-10 border-b border-border bg-card">
           <div className="flex h-14 items-center gap-3 px-4 sm:px-6 lg:px-8">
             <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
@@ -135,18 +161,34 @@ export function PageHeader({
   titleTestId?: string;
 }) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-title font-semibold" data-testid={titleTestId}>
-            {title}
-          </h1>
-          {badge}
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-title font-semibold font-stretch-semi-condensed" data-testid={titleTestId}>
+              {title}
+            </h1>
+            {badge}
+          </div>
+          {description ? <div className="mt-1 text-sm text-muted-foreground">{description}</div> : null}
         </div>
-        {description ? <div className="mt-1 text-sm text-muted-foreground">{description}</div> : null}
+        {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
       </div>
-      {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
+      <DimensionLine />
     </div>
+  );
+}
+
+/** Розмірна лінія креслення: тонка лінія з поділками на кінцях — межа між заголовком сторінки і її вмістом. */
+export function DimensionLine({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        "relative h-px bg-border before:absolute before:-top-[3px] before:left-0 before:h-[7px] before:w-px before:bg-input after:absolute after:-top-[3px] after:right-0 after:h-[7px] after:w-px after:bg-input",
+        className,
+      )}
+    />
   );
 }
 
@@ -198,7 +240,7 @@ export function AccessDenied({ role = null }: { role?: string | null } = {}) {
   return (
     <Card className="flex flex-col items-center gap-3 px-6 py-14 text-center">
       <div data-testid="access-denied" className="contents">
-        <h1 className="text-title font-semibold">{NOT_ENOUGH_RIGHTS}</h1>
+        <h1 className="text-title font-semibold font-stretch-semi-condensed">{NOT_ENOUGH_RIGHTS}</h1>
         <Link href={back.href} className={buttonVariants({ variant: "link" })}>
           {back.label}
         </Link>
@@ -211,6 +253,7 @@ export function AccessDenied({ role = null }: { role?: string | null } = {}) {
 export function RunsEmpty() {
   return (
     <Card className="flex flex-col items-center gap-3 px-6 py-14 text-center">
+      <EmptyPlan />
       <div data-testid="runs-empty" className="contents">
         <p className="font-medium">{NO_RUNS}</p>
         <Link href="/runs/new" className={buttonVariants({ variant: "link" })}>
@@ -266,19 +309,22 @@ export function ProgressBar({
   const pct = total === 0 ? 0 : Math.round((done / total) * 100);
   // Заповнення — кольором статусу: «completed» зелений, інакше «in progress» синій (Вигляд і тон, AC-DSYS-01).
   const complete = status ? status === "completed" : total > 0 && done === total;
+  // Смуга — масштабна лінійка: поділка на кожну задачу (до 24), інакше — чверті.
+  const segments = total > 0 && total <= 24 ? total : 4;
   return (
     <div className="flex min-w-24 flex-col gap-1.5">
-      <span className={cn("text-sm tabular-nums", compact ? "font-medium" : "font-semibold")} data-testid="run-progress">
+      <span className={cn("figures text-sm", compact ? "font-medium" : "font-semibold")} data-testid="run-progress">
         {label}
       </span>
-      <div className="h-1.5 w-full overflow-hidden rounded-full bg-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-valuetext={label} aria-label={label}>
+      <div className="relative h-2 w-full overflow-hidden rounded-xs bg-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-valuetext={label} aria-label={label}>
         <div
-          className={cn("h-full rounded-full transition-[width] duration-500", complete ? "bg-status-done-foreground" : "bg-status-progress-foreground")}
+          className={cn("h-full transition-[width] duration-500", complete ? "bg-status-done-foreground" : "bg-status-progress-foreground")}
           style={{ width: `${pct}%` }}
         />
+        <span aria-hidden="true" className="scale-ticks absolute inset-0" style={{ "--segments": segments } as CSSProperties} />
       </div>
       {required ? (
-        <span className="text-sm text-muted-foreground tabular-nums" data-testid="run-required-progress">
+        <span className="figures text-sm text-muted-foreground" data-testid="run-required-progress">
           {required.done} of {required.total} required
         </span>
       ) : null}

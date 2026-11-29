@@ -32,7 +32,7 @@ export async function vendorRun({ supabase, runId, email }: { supabase: Client; 
         title={run.case_name}
         titleTestId="case-name"
         description={
-          <span className="tabular-nums" data-testid="your-tasks">
+          <span className="figures" data-testid="your-tasks">
             {yourTasksLabel(run.my_done, run.my_total)}
           </span>
         }

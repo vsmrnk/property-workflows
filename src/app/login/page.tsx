@@ -20,7 +20,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   // Той самий каркас, що й у застосунку (AC-DSYS-03): шапка зі знаком продукту й «Theme». Під нею — одна пара по центру
   // екрана: форма і (від lg) вигаданий приклад рану, вирівняні за центром; на вужчому екрані лише форма.
   return (
-    <div className="flex min-h-svh flex-col">
+    <div className="flex min-h-svh flex-col bg-drafting">
       <header className="border-b border-border bg-card">
         <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <Brand />
@@ -29,9 +29,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       </header>
       {/* Оптичний центр: нижній відступ більший за верхній, щоб пара не «провисала». */}
       <main className="flex flex-1 items-center justify-center px-4 py-12 sm:px-6 sm:pb-[14vh] lg:px-8">
-        <div className="grid w-full max-w-sm items-center gap-20 lg:max-w-none lg:grid-cols-[24rem_28rem] lg:justify-center xl:gap-28">
-          <div className="login-rise w-full">
-            <h1 className="text-title font-semibold">Sign in</h1>
+        <div className="grid w-full max-w-md items-center gap-16 lg:max-w-none lg:grid-cols-[26rem_28rem] lg:justify-center xl:gap-28">
+          <div className="login-rise w-full rounded-card border border-border bg-card p-6 sm:p-8">
+            <h1 className="text-title font-semibold font-stretch-semi-condensed">Sign in</h1>
             <p className="mt-1 text-sm text-muted-foreground">For the agency&apos;s team and its vendors.</p>
 
             <Form action={login} className="mt-6 flex flex-col gap-4">

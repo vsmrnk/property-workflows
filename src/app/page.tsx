@@ -92,7 +92,7 @@ export default async function Home() {
                         required={countProgress(tasks.filter((t) => t.required))}
                       />
                     </TableCell>
-                    <TableCell className="hidden pr-5 text-right text-muted-foreground tabular-nums sm:table-cell">
+                    <TableCell className="hidden pr-5 text-right text-muted-foreground figures sm:table-cell">
                       {launchedOn(run.created_at)}
                     </TableCell>
                   </TableRow>

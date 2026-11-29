@@ -73,7 +73,7 @@ function SavedDocuments({ documents, people }: { documents: SavedDocument[]; peo
               </dl>
             )}
             <p className="text-sm text-muted-foreground">
-              Confirmed by {emailOf(people, doc.confirmed_by)} · <span className="tabular-nums">{formatConfirmedAt(doc.confirmed_at)}</span>
+              Confirmed by {emailOf(people, doc.confirmed_by)} · <span className="figures">{formatConfirmedAt(doc.confirmed_at)}</span>
             </p>
           </li>
         ))}
@@ -99,8 +99,8 @@ function EstimateValues({ doc }: { doc: SavedDocument }) {
             {items.map((item, index) => (
               <TableRow key={index}>
                 <TableCell className="truncate">{item.name}</TableCell>
-                <TableCell className="text-right tabular-nums">{item.quantity}</TableCell>
-                <TableCell className="text-right tabular-nums">{money(item.unitPrice)}</TableCell>
+                <TableCell className="text-right figures">{item.quantity}</TableCell>
+                <TableCell className="text-right figures">{money(item.unitPrice)}</TableCell>
               </TableRow>
             ))}
           </TableBody>

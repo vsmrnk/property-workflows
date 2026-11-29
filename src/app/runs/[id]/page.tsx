@@ -82,7 +82,7 @@ export default async function RunPage({ params }: PageProps<"/runs/[id]">) {
               Run manager <span className="text-foreground">{manager}</span>
             </span>
             <span aria-hidden="true">·</span>
-            <span className="tabular-nums">Launched {launched}</span>
+            <span>Launched <span className="figures">{launched}</span></span>
           </span>
         }
       />
@@ -116,7 +116,7 @@ export default async function RunPage({ params }: PageProps<"/runs/[id]">) {
               sectionKey={section.key}
               name={section.name}
               secondColumn="Assignee"
-              aside={<span className="text-sm text-muted-foreground tabular-nums">{progressOf(section.tasks)}</span>}
+              aside={<span className="figures text-sm text-muted-foreground">{progressOf(section.tasks)}</span>}
             >
               {section.tasks.map((task) => (
                 <TableRow key={task.id} data-testid="run-task" className={TASK_ROW}>

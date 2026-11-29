@@ -79,7 +79,7 @@ export function RunDetailSkeleton() {
           <Card className="flex flex-col gap-2 p-4">
             <div className="flex flex-col gap-1.5">
               <Line className="h-3.5 w-24" />
-              <Bar className="h-1.5 w-full rounded-full" />
+              <Bar className="h-2 w-full rounded-xs" />
               <Line className="h-3.5 w-28" />
             </div>
             <p className="text-sm text-muted-foreground">
@@ -107,10 +107,10 @@ export function RunDetailSkeleton() {
                     <Line className="h-3.5 w-36" />
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">
-                    <Bar className="h-5 w-16 rounded-full" />
+                    <Bar className="h-5 w-16 rounded-sm" />
                   </TableCell>
                   <TableCell className={TASK_STATUS_CELL}>
-                    <Bar className="h-5 w-12 rounded-full" />
+                    <Bar className="h-5 w-12 rounded-sm" />
                   </TableCell>
                   <TableCell className={TASK_ACTION_CELL}>
                     {/* Обрис кнопки «Mark as done» (outline), а не суцільна плашка — щоб не важила більше за дані. */}

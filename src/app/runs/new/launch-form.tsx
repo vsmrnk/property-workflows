@@ -69,7 +69,7 @@ export function LaunchForm({
       <section aria-labelledby="step-assignees" className={STEP}>
         <StepIntro n={2} id="step-assignees" title="Assignees">
           Tasks you don&apos;t assign stay with you.
-          <span className="mt-2 block tabular-nums">{taskSummary(allTasks.length, allTasks.filter((t) => t.required).length)}</span>
+          <span className="figures mt-2 block">{taskSummary(allTasks.length, allTasks.filter((t) => t.required).length)}</span>
         </StepIntro>
         <div className="flex min-w-0 flex-col gap-4">
           {sections.map((section) => (
@@ -78,7 +78,7 @@ export function LaunchForm({
                 <legend className="sr-only">{section.name}</legend>
                 <div aria-hidden="true" className="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
                   <span className="text-sm font-semibold">{section.name}</span>
-                  <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+                  <span className="figures shrink-0 text-sm text-muted-foreground">
                     {taskSummary(section.tasks.length, section.tasks.filter((t) => t.required).length)}
                   </span>
                 </div>
@@ -138,7 +138,7 @@ function StepIntro({ n, id, title, children }: { n: number; id: string; title: s
     <div className="flex gap-3 lg:pt-1">
       <span
         aria-hidden="true"
-        className="grid size-6 shrink-0 place-items-center rounded-full border border-border bg-card text-xs font-semibold text-muted-foreground tabular-nums"
+        className="grid size-6 shrink-0 place-items-center rounded-full border border-border bg-card figures text-xs font-semibold text-muted-foreground"
       >
         {n}
       </span>

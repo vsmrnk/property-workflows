@@ -35,7 +35,7 @@ export default async function TemplatePage({ params }: PageProps<"/templates/[id
       <AppShell email={user.email} role={user.role} crumbs={[{ label: "Templates", href: "/templates" }, { label: "Not found" }]}>
         <BackLink href="/templates">Templates</BackLink>
         <Card className="flex flex-col items-center gap-2 px-6 py-14 text-center">
-          <h1 className="text-title font-semibold" data-testid="template-not-found">
+          <h1 className="text-title font-semibold font-stretch-semi-condensed" data-testid="template-not-found">
             {TEMPLATE_NOT_FOUND}
           </h1>
           <p className="max-w-sm text-sm text-muted-foreground">The link may be wrong, or the template is not available yet.</p>
@@ -53,7 +53,7 @@ export default async function TemplatePage({ params }: PageProps<"/templates/[id
         title={template.name}
         titleTestId="template-name"
         description={
-          <span className="tabular-nums" data-testid="template-version">
+          <span className="figures" data-testid="template-version">
             {versionLabel(template.current_version)} · {taskSummary(tasks.length, tasks.filter((t) => t.required).length)}
           </span>
         }
@@ -69,7 +69,7 @@ export default async function TemplatePage({ params }: PageProps<"/templates/[id
               щоб секцію не сплутати із задачею. */}
           <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3">
             <h2 className="text-sm font-semibold">{section.name}</h2>
-            <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
+            <span className="figures shrink-0 text-sm text-muted-foreground">
               {taskSummary(section.tasks.length, section.tasks.filter((t) => t.required).length)}
             </span>
           </div>
