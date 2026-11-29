@@ -135,8 +135,11 @@ function UploadButton({ onText, onError }: { onText: (text: string) => void; onE
       )}
     >
       <Icon name="upload" />
-      {/* На телефоні коротко — щоб панель дій лишалась одним рядком; підпис для читача екрана повний. */}
-      Upload<span className="max-sm:sr-only"> a text file</span>
+      {/* На телефоні коротко — щоб панель дій лишалась одним рядком; підпис для читача екрана повний. Одним елементом,
+          інакше gap кнопки стає між «Upload» і рештою. */}
+      <span>
+        Upload<span className="max-sm:sr-only"> a text file</span>
+      </span>
       <input id={id} type="file" accept=".txt,text/plain" className="sr-only" onChange={readFile} />
     </label>
   );
