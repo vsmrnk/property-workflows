@@ -38,7 +38,7 @@ mistake») і жаргону. Працюють за робочим столом 
 | `primary` / `primary-foreground` | **лише** основна дія екрана (одна на екран) | `oklch(51.1% 0.229 276.9)` / `oklch(100% 0 0)` | `oklch(67.3% 0.182 276.9)` / `oklch(16% 0.013 264)` | `bg-primary`, `text-primary-foreground` |
 | `secondary` / `secondary-foreground` | другорядна дія («Launch» у рядку, «Cancel») | `oklch(96.7% 0.003 264.5)` / `oklch(21% 0.032 264.7)` | `oklch(27% 0.017 264)` / `oklch(96.7% 0.003 264.5)` | `bg-secondary`, `text-secondary-foreground` |
 | `muted` / `muted-foreground` | наведення на рядок, статус «to do» (сірий, PM), підписи, допоміжний текст | `oklch(96.7% 0.003 264.5)` / `oklch(46% 0.025 264)` | `oklch(27% 0.017 264)` / `oklch(74% 0.02 262)` | `bg-muted`, `text-muted-foreground` |
-| `accent` / `accent-foreground` | нейтральне виділення: вибраний пункт списку, іконка-плашка | `oklch(95.6% 0.004 264.5)` / `oklch(21% 0.032 264.7)` | `oklch(29% 0.018 264)` / `oklch(96.7% 0.003 264.5)` | `bg-accent`, `text-accent-foreground` |
+| `accent` / `accent-foreground` | нейтральне виділення: вибраний пункт списку, наведення | `oklch(95.6% 0.004 264.5)` / `oklch(21% 0.032 264.7)` | `oklch(29% 0.018 264)` / `oklch(96.7% 0.003 264.5)` | `bg-accent`, `text-accent-foreground` |
 | `destructive` / `destructive-soft` | текст помилки / тло повідомлення про помилку | `oklch(50.5% 0.19 27.5)` / `oklch(97.1% 0.013 17.4)` | `oklch(71% 0.17 22)` / `oklch(28.5% 0.065 25)` | `text-destructive`, `bg-destructive-soft` |
 | `border` | межі карток, розділювачі рядків, хедер | `oklch(92.8% 0.006 264.5)` | `oklch(31.5% 0.017 264)` | `border-border`, `divide-border` |
 | `input` | межа поля вводу й списку вибору | `oklch(64% 0.02 262)` | `oklch(56% 0.02 262)` | `border-input` |
@@ -108,19 +108,20 @@ mistake») і жаргону. Працюють за робочим столом 
 
 ## 4. Каркас, відступи й радіуси
 
-- **Каркас** (`AppShell`): сайдбар `w-60` зліва (`bg-sidebar`, `border-r`; знак продукту зверху у висоті хедера,
-  під ним навігація) + колонка контенту: хедер `h-14` (`bg-card`, `border-b`, sticky; хлібні крихти зліва,
+- **Каркас** (`AppShell`): сайдбар `w-60` зліва (`bg-sidebar`, `border-r`; знак продукту — назва «Property Workflows» текстом, без
+  іконки-плашки, зверху у висоті хедера; під ним навігація) + колонка контенту: хедер `h-14` (`bg-card`, `border-b`, sticky; хлібні крихти зліва,
   користувач і роль, вибір «Theme», «Sign out» справа) і `main` (`px-4 py-6 sm:px-6 lg:px-8`, контент на всю ширину колонки, між блоками `gap-6`).
   До `md` сайдбар прихований, навігація — горизонтальний рядок під хедером.
-- **Заголовок сторінки** (`PageHeader`): `h1` + бейдж статусу поруч + опис під ним; основна дія — праворуч.
+- **Заголовок сторінки** (`PageHeader`): `h1` + бейдж статусу поруч + опис під ним; основна дія — праворуч. На сторінці
+  рану опис — рядок метаданих через «·»: шаблон, версія, «Run manager …», «Launched …»; під ним одна картка прогресу.
 - **Навігація:** пункти `h-9`, `rounded-md`, іконка 16px + текст (іконок без підпису немає, PM); поточний —
   нейтральний `bg-sidebar-accent text-sidebar-accent-foreground` і `aria-current="page"`. Лише наявні сторінки.
 - **Відступи:** картка-зведення — `p-4`; картка з формою — `p-5`; шапка картки з таблицею — `px-5 py-3` з `border-b`;
   перша й остання колонки таблиці — `pl-5`/`pr-5`; між полем і підписом — `gap-1.5`; між полями — `gap-4`.
 - **Радіуси:** `--radius: 0.5rem`; кнопки, поля, пункти навігації — `rounded-md` (6.4px); картки — `rounded-card`
   (12px); плаваючі панелі — `rounded-lg`; бейджі й аватари — `rounded-full`.
-- **Тіні:** `shadow-card` — ледь помітна (1px) під картками, кнопками й полями; `shadow-float` — плаваючі панелі
-  (список вибору, підтвердження). Структуру тримають межі (`border`), а не тіні.
+- **Тіні:** висоту елемента задає щось одне — межа або тінь. Картки — лише `border`, без тіні; `shadow-card` — ледь
+  помітна (1px) під кнопками й полями; `shadow-float` — плаваючі панелі (список вибору, підтвердження).
 
 ## 5. Компоненти й варіанти
 
@@ -128,10 +129,10 @@ mistake») і жаргону. Працюють за робочим столом 
 
 | Компонент | Варіанти | Правило |
 |---|---|---|
-| `Button` | `default`, `secondary`, `outline`, `ghost`, `warning`, `destructive`, `link`; розміри `default` (h-9), `sm` (h-8), `lg`, `icon` | `default` (індиго) — **лише** одна основна дія на екран («Launch a template», «Sign in», «Launch run», «Save»); вимкнена `default` — сіра (`bg-muted`), а не бліда індиго; `warning` — підтвердження незворотної дії; `destructive` (суцільний червоний) — лише «Remove» у панелі підтвердження видалення; дія в рядку таблиці — `secondary`/`outline` `sm`; «Sign out» у хедері — `ghost` `sm` з текстом. Текст кнопки починається з дієслова (PM). Посилання-кнопка — `buttonVariants()` на `<Link>` |
+| `Button` | `default`, `secondary`, `outline`, `ghost`, `warning`, `destructive`, `link`; розміри `default` (h-9), `sm` (h-8, `text-sm`), `lg`, `icon` | `default` (індиго) — **лише** одна основна дія на екран («Launch a template», «Sign in», «Launch run», «Save»); вимкнена `default` — сіра (`bg-muted`), а не бліда індиго; `warning` — підтвердження незворотної дії; `destructive` (суцільний червоний) — лише «Remove» у панелі підтвердження видалення; дія в рядку таблиці — `secondary`/`outline` `sm`, на телефоні «Mark as done» — висотою 44px (`max-sm:h-11`); у рядку шаблону «Edit» і «Versions» — `ghost`, «Launch» — `secondary`; «Sign out» у хедері — `ghost` `sm` з текстом. Текст кнопки починається з дієслова (PM). Посилання-кнопка — `buttonVariants()` на `<Link>` |
 | `Input` + `Label` | — | у кожного поля `Label` з `htmlFor`; placeholder — лише приклад формату (`name@example.test`) |
-| `Card` | — | біле тло, `border`, `rounded-card`, `shadow-card`; таблиця в картці — від краю до краю, шапка картки — `border-b` |
-| `Table` | `table-fixed` з ширинами колонок для однакових таблиць одна під одною | списки ранів, шаблонів, задач рану й виконавців — таблиці; на вузькому екрані другорядні колонки ховаються (`hidden md:table-cell`), а їхній зміст — підписом під головною колонкою |
+| `Card` | — | біле тло, `border`, `rounded-card`, без тіні; таблиця в картці — від краю до краю, шапка картки — `border-b`; картки-заповнювачі для однієї цифри чи email не робимо — такі дані йдуть рядком метаданих під заголовком |
+| `Table` | `table-fixed` з ширинами колонок для однакових таблиць одна під одною | списки ранів, шаблонів, задач рану й виконавців — таблиці; на вузькому екрані другорядні колонки ховаються (`hidden md:table-cell`), а їхній зміст — підписом під головною колонкою; рядок задачі рану до `sm` стає блоком (назва на всю ширину, під нею статус і дія — `TASK_ROW` у `src/app/runs/[id]/task-section.tsx`), ті самі клітинки без дублювання |
 | `Badge` | `progress`, `done`, `muted`, `draft`, `outline` | статус — завжди текстом, колір лише підсилює (PM, AC-DSYS-01): «to do» — `muted` (сірий), «in progress» — `progress` (синій), «done»/«completed» — `done` (зелений), «Unpublished changes» — `draft` (теплий жовтий); «required»/«optional» і роль — `outline` |
 | `Checkbox` | — | «Required» у рядку задачі редактора; завжди з `Label` (видимим чи `sr-only`) |
 | `Tooltip` | — | лише пояснення до кнопки, що вже має текстову назву (`aria-label`); з клавіатури відкривається на фокус; суттєвої інформації лише в підказці немає |
@@ -145,7 +146,7 @@ mistake») і жаргону. Працюють за робочим столом 
 
 | Стан | Як виглядає | Приклад тексту (дослівно з коду / AC) |
 |---|---|---|
-| Порожній список ранів | `Card` по центру замість таблиці: іконка-плашка `bg-accent`, повідомлення, посилання «Launch a template» (AC-DSYS-04) | «No runs yet. Launch a template to start one.» |
+| Порожній список ранів | `Card` по центру замість таблиці: повідомлення і посилання «Launch a template», без декоративної іконки (AC-DSYS-04) | «No runs yet. Launch a template to start one.» |
 | Немає шаблонів | `text-sm text-muted-foreground` у `Card`, без дії (шаблони готує адміністратор) | «No templates yet. An administrator prepares templates before they can be launched.» |
 | Помилка дії | `Alert` `destructive` під полем; поля зберігають введене | «Enter a case name» · «Case name must be at most 100 characters» (AC-RUN-03, AC-RUN-07) |
 | Помилка входу | `Alert` `destructive` над «Sign in» | «Wrong email or password. Check them and try again.» |
@@ -178,9 +179,9 @@ mistake») і жаргону. Працюють за робочим столом 
 | `text-sm text-muted-foreground` для допоміжного | `text-xs text-muted-foreground` («small grey text») |
 | `<Button>` / `buttonVariants()` з потрібним варіантом | власний `<button className="rounded-md bg-…">` у сторінці |
 | дані — `Table` у `Card` | список карток-плиток для табличних даних |
-| `shadow-card`, межа `border` | `shadow-[0_2px_16px_rgba(…)]`, градієнти, пастельні заливки |
+| межа `border` на картці, `shadow-card` — лише на кнопках і полях | межа й тінь разом на картці, `shadow-[0_2px_16px_rgba(…)]`, градієнти, пастельні заливки |
 | `text-title font-semibold` у `PageHeader` | `text-[1.75rem] tracking-[-0.03em]` |
-| `<Badge variant="done">done</Badge>` | зелена крапка без тексту |
+| `<Badge variant="done">done</Badge>` — текст і колір, без крапки | зелена крапка без тексту чи крапка поруч із текстом |
 | один `default`-`Button` на екран | дві індиго-кнопки поруч |
 | новий пункт навігації — лише для наявної сторінки | пункти «на майбутнє» без сторінки |
 | новий токен через розділ 9 | новий колір «лише для цієї сторінки» або сира палітра, перенесена в `src/components/ui` |

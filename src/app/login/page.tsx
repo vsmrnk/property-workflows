@@ -20,7 +20,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <Brand />
       <Card className="w-full max-w-sm p-6 sm:p-8">
         <h1 className="text-title font-semibold">Sign in</h1>
-        <p className="mt-1 text-sm text-muted-foreground">For the agency&apos;s managers and administrators.</p>
+        <p className="mt-1 text-sm text-muted-foreground">For the agency&apos;s team and its vendors.</p>
 
         <Form action={login} className="mt-6 flex flex-col gap-4">
           {typeof next === "string" ? <input type="hidden" name="next" value={next} /> : null}
@@ -60,7 +60,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           </Button>
         </Form>
       </Card>
-      <p className="max-w-sm text-center text-sm text-muted-foreground">
+      <p className="max-w-sm text-center text-sm text-balance text-muted-foreground">
         Accounts are created by an administrator. There is no sign-up.
       </p>
     </main>

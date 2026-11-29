@@ -1,6 +1,6 @@
-import { Check, ChevronLeft, ChevronRight, House, List, LogOut, Plus, User } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, LogOut, Plus, User } from "lucide-react";
 import Link from "next/link";
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card as UiCard } from "@/components/ui/card";
@@ -16,23 +16,16 @@ import { SidebarNav } from "./sidebar-nav";
 // Композитні блоки застосунку на компонентах @/components/ui і токенах DESIGN.md: каркас (сайдбар + хедер),
 // заголовок сторінки, бейджі статусів, смуга прогресу. Колір статусу завжди дублюється текстом (не лише колір — a11y).
 
-const ICONS = { logo: House, plus: Plus, check: Check, back: ChevronLeft, user: User, out: LogOut, list: List };
+const ICONS = { plus: Plus, check: Check, back: ChevronLeft, user: User, out: LogOut };
 
 export function Icon({ name, className = "size-4" }: { name: keyof typeof ICONS; className?: string }) {
   const Glyph = ICONS[name];
   return <Glyph className={className} aria-hidden="true" />;
 }
 
-/** Знак продукту: нейтральний квадрат з іконкою будинку і назва (акцентний колір — лише для основної дії). */
+/** Знак продукту: лише назва, без іконки-плашки (акцентний колір — лише для основної дії). */
 export function Brand() {
-  return (
-    <span className="flex items-center gap-2 text-sm font-semibold tracking-tight">
-      <span className="grid size-7 place-items-center rounded-md bg-foreground text-background">
-        <Icon name="logo" className="size-4" />
-      </span>
-      Property Workflows
-    </span>
-  );
+  return <span className="text-sm font-semibold tracking-tight">Property Workflows</span>;
 }
 
 export type Crumb = { label: string; href?: string };
@@ -71,27 +64,36 @@ export function AppShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-10 border-b border-border bg-card">
           <div className="flex h-14 items-center gap-3 px-4 sm:px-6 lg:px-8">
-            <Link href="/" className="rounded-md md:hidden" aria-label="Property Workflows">
-              <span className="grid size-7 place-items-center rounded-md bg-foreground text-background">
-                <Icon name="logo" className="size-4" />
-              </span>
-            </Link>
             <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
               <ol className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                {crumbs.map((c, i) => (
-                  <Fragment key={`${c.label}-${i}`}>
-                    {i > 0 ? <ChevronRight className="size-3.5 shrink-0" aria-hidden="true" /> : null}
-                    <li className={cn("truncate", i === crumbs.length - 1 && "font-medium text-foreground")}>
-                      {c.href && i < crumbs.length - 1 ? (
-                        <Link href={c.href} className="rounded-sm hover:text-foreground">
-                          {c.label}
+                {/* На телефоні — лише батьківська крихта як «‹ Runs»: поточна сторінка й так у заголовку h1, а повний
+                    ланцюжок поруч із «Theme» і «Sign out» обрізався до кількох літер. */}
+                {crumbs.map((c, i) => {
+                  const last = i === crumbs.length - 1;
+                  const parent = i === crumbs.length - 2 || crumbs.length === 1;
+                  return (
+                    <li
+                      key={`${c.label}-${i}`}
+                      className={cn(
+                        "flex min-w-0 items-center gap-1.5",
+                        last && "font-medium text-foreground",
+                        !parent && "max-sm:hidden",
+                      )}
+                    >
+                      {i > 0 ? <ChevronRight className="size-3.5 shrink-0 max-sm:hidden" aria-hidden="true" /> : null}
+                      {c.href && !last ? (
+                        <Link href={c.href} className="flex min-w-0 items-center gap-1 rounded-sm hover:text-foreground">
+                          <ChevronLeft className="size-4 shrink-0 sm:hidden" aria-hidden="true" />
+                          <span className="truncate">{c.label}</span>
                         </Link>
                       ) : (
-                        <span aria-current={i === crumbs.length - 1 ? "page" : undefined}>{c.label}</span>
+                        <span className="truncate" aria-current={last ? "page" : undefined}>
+                          {c.label}
+                        </span>
                       )}
                     </li>
-                  </Fragment>
-                ))}
+                  );
+                })}
               </ol>
             </nav>
             <div className="flex items-center gap-3">
@@ -235,9 +237,6 @@ export function RunsEmpty() {
   return (
     <Card className="flex flex-col items-center gap-3 px-6 py-14 text-center">
       <div data-testid="runs-empty" className="contents">
-        <span className="grid size-10 place-items-center rounded-md bg-accent text-accent-foreground">
-          <Icon name="list" className="size-5" />
-        </span>
         <p className="font-medium">{NO_RUNS}</p>
         <Link href="/runs/new" className={buttonVariants({ variant: "link" })}>
           Launch a template
@@ -256,7 +255,6 @@ export function RunStatusBadge({ status }: { status: string }) {
   const s = RUN_STATUS[status];
   return (
     <Badge variant={s?.variant ?? "muted"} data-testid="run-status">
-      <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
       {s?.label ?? status}
     </Badge>
   );
@@ -294,7 +292,7 @@ export function ProgressBar({
   // Заповнення — кольором статусу: «completed» зелений, інакше «in progress» синій (Вигляд і тон, AC-DSYS-01).
   const complete = status ? status === "completed" : total > 0 && done === total;
   return (
-    <div className="flex min-w-28 flex-col gap-1.5">
+    <div className="flex min-w-24 flex-col gap-1.5">
       <span className={cn("text-sm tabular-nums", compact ? "font-medium" : "font-semibold")} data-testid="run-progress">
         {label}
       </span>

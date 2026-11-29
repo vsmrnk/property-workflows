@@ -5,7 +5,7 @@ import type { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { AppShell, PageHeader, RequirementTag, TaskStatusBadge } from "../../_components/ui";
 import { MarkDoneButton } from "./mark-done-button";
-import { TaskSection } from "./task-section";
+import { TASK_ACTION_CELL, TASK_NAME_CELL, TASK_ROW, TASK_STATUS_CELL, TaskSection } from "./task-section";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 
@@ -46,8 +46,8 @@ export async function vendorRun({ supabase, runId, email }: { supabase: Client; 
           secondColumn="Section"
         >
           {section.tasks.map((task) => (
-            <TableRow key={task.id} data-testid="run-task">
-              <TableCell className="truncate pl-5">
+            <TableRow key={task.id} data-testid="run-task" className={TASK_ROW}>
+              <TableCell className={TASK_NAME_CELL}>
                 <span
                   data-testid="task-name"
                   className={cn("font-medium", task.status === "done" && "text-muted-foreground line-through decoration-1")}
@@ -61,10 +61,10 @@ export async function vendorRun({ supabase, runId, email }: { supabase: Client; 
               <TableCell className="hidden sm:table-cell">
                 <RequirementTag required={task.required} />
               </TableCell>
-              <TableCell>
+              <TableCell className={TASK_STATUS_CELL}>
                 <TaskStatusBadge status={task.status} />
               </TableCell>
-              <TableCell className="overflow-visible pr-5 text-right">
+              <TableCell className={TASK_ACTION_CELL}>
                 {task.status === "to_do" ? (
                   <MarkDoneButton runId={runId} taskId={task.id} taskName={task.name} confirm={task.completes_run} />
                 ) : null}

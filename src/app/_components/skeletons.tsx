@@ -52,19 +52,15 @@ export function RunDetailSkeleton() {
     <AppShell email={null} role={null} crumbs={[{ label: "Runs", href: "/" }, { label: "…" }]} busy>
       <div className="flex flex-col gap-2">
         <Bar className="h-7 w-64" />
-        <Bar className="h-3.5 w-32" />
+        <Bar className="h-3.5 w-80 max-w-full" />
       </div>
-      <div className="grid gap-4 sm:grid-cols-3">
-        {["Progress", "Run manager", "Launched"].map((label) => (
-          <Card key={label} className="p-4">
-            <p className="text-sm text-muted-foreground">{label}</p>
-            <Bar className="mt-2.5 h-4 w-32" />
-          </Card>
-        ))}
-      </div>
-      <p className="-mt-2 text-sm text-muted-foreground">
-        The run completes when every required task is done; optional tasks don&apos;t block it.
-      </p>
+      <Card className="flex flex-col gap-2 p-4">
+        <Bar className="h-4 w-40" />
+        <Bar className="h-1.5 w-full" />
+        <p className="text-sm text-muted-foreground">
+          The run completes when every required task is done; optional tasks don&apos;t block it.
+        </p>
+      </Card>
       {[3, 2].map((rows, s) => (
         <Card key={s}>
           <div className="border-b border-border px-5 py-3">

@@ -44,7 +44,6 @@ export function ParseDocumentBlock({ runId }: { runId: string }) {
   const textId = useId();
 
   const current = !reading && state.kind !== "idle" && state.id !== closed ? state : null;
-  const reviewing = current?.kind === "proposed" || current?.kind === "unavailable";
 
   const reset = () => {
     if (current) setClosed(current.id);
@@ -57,7 +56,7 @@ export function ParseDocumentBlock({ runId }: { runId: string }) {
       <h2 className="text-base font-semibold">Parse a document</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Paste a maintenance request or an estimate. The assistant proposes values; nothing is saved until you check them and
-        select «Save values».
+        select “Save values”.
       </p>
 
       <form action={propose} onSubmit={() => setProposedText(text)} className="mt-4 grid gap-4">
@@ -73,7 +72,7 @@ export function ParseDocumentBlock({ runId }: { runId: string }) {
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="submit" variant={reviewing ? "secondary" : "default"} disabled={reading}>
+          <Button type="submit" variant="secondary" disabled={reading}>
             Propose values
           </Button>
           <UploadButton

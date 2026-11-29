@@ -56,7 +56,7 @@ async function launchTemplate(templateId: string, meId: string, shell: Shell) {
   }));
 
   return (
-    <AppShell email={shell.email} role={shell.role} crumbs={[{ label: "Templates", href: "/templates" }, { label: name ?? "Template" }]}>
+    <AppShell email={shell.email} role={shell.role} crumbs={[{ label: "Runs", href: "/" }, { label: "Launch a template", href: "/runs/new" }, { label: name ?? "Template" }]}>
       <PageHeader
         title={`Launch “${name ?? "template"}”`}
         description={

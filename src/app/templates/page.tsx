@@ -81,9 +81,6 @@ export default async function TemplatesPage() {
                   <TableRow key={t.id}>
                     <TableCell className="pl-5">
                       <span className="flex flex-wrap items-center gap-2.5 font-medium">
-                        <span className="grid size-7 place-items-center rounded-md bg-accent text-accent-foreground">
-                          <Icon name="list" className="size-4" />
-                        </span>
                         {isAdmin ? (
                           name
                         ) : (
@@ -105,7 +102,7 @@ export default async function TemplatesPage() {
                     <TableCell className="pr-5">
                       <span className="flex justify-end gap-2">
                         {isAdmin ? (
-                          <Link href={`/templates/${t.id}/edit`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                          <Link href={`/templates/${t.id}/edit`} className={buttonVariants({ variant: "ghost", size: "sm" })}>
                             Edit<span className="sr-only"> “{name}”</span>
                           </Link>
                         ) : null}

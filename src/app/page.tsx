@@ -61,7 +61,7 @@ export default async function Home() {
                 <TableHead className="hidden md:table-cell">Template</TableHead>
                 <TableHead className="hidden lg:table-cell">Run manager</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Progress</TableHead>
+                <TableHead className="max-sm:pr-5">Progress</TableHead>
                 <TableHead className="hidden pr-5 text-right sm:table-cell">Launched</TableHead>
               </TableRow>
             </TableHeader>
@@ -71,7 +71,9 @@ export default async function Home() {
                 const { done, total } = countProgress(tasks);
                 return (
                   <TableRow key={run.id} className={CLICKABLE_ROW}>
-                    <TableCell className="pl-5">
+                    {/* На телефоні назва кейсу переноситься, а прогрес — остання видима колонка з pr-5: інакше рядок
+                        ширший за 390px і прогрес обрізається (назва, статус і прогрес — першими, PM). */}
+                    <TableCell className="pl-5 max-sm:whitespace-normal max-sm:break-words">
                       <RowLink href={`/runs/${run.id}`}>{run.case_name}</RowLink>
                       <span className="mt-0.5 block text-sm text-muted-foreground md:hidden">{run.template_name}</span>
                     </TableCell>
@@ -80,7 +82,7 @@ export default async function Home() {
                     <TableCell>
                       <RunStatusBadge status={run.status} />
                     </TableCell>
-                    <TableCell className="w-32 sm:w-44">
+                    <TableCell className="w-28 max-sm:pr-5 sm:w-44">
                       <ProgressBar
                         compact
                         status={run.status}

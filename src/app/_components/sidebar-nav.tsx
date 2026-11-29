@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 
 // Пункти навігації — лише наявні сторінки зрізу й лише ті, що доступні ролі. Активний пункт — за поточною адресою.
 const ITEMS = [
-  { href: "/", label: "Runs", icon: ListChecks, active: (p: string) => p === "/" || (p.startsWith("/runs/") && !p.startsWith("/runs/new")) },
-  { href: "/templates", label: "Templates", icon: LayoutTemplate, active: (p: string) => p.startsWith("/templates") || p.startsWith("/runs/new") },
+  { href: "/", label: "Runs", icon: ListChecks, active: (p: string) => p === "/" || p.startsWith("/runs/") },
+  { href: "/templates", label: "Templates", icon: LayoutTemplate, active: (p: string) => p.startsWith("/templates") },
 ];
 
 // Вендор не працює з шаблонами (матриця прав): у його навігації лише «Runs» (impl-vendor-access, U5).
