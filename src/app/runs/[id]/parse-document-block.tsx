@@ -74,8 +74,8 @@ export function ParseDocumentBlock({ runId }: { runId: string }) {
               value={text}
               maxLength={MAX_DOCUMENT_CHARS}
               onChange={(e) => setText(e.target.value)}
-              rows={6}
-              className="max-h-96 min-h-36 resize-none rounded-b-none border-0 bg-transparent shadow-none focus-visible:ring-0"
+              rows={3}
+              className="max-h-96 min-h-20 resize-none rounded-b-none border-0 bg-transparent shadow-none focus-visible:ring-0"
             />
             <div className="flex flex-wrap items-center gap-1 border-t border-border p-2 sm:gap-2">
               <UploadButton
