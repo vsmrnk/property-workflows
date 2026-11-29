@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown, CircleUser, LogOut } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { signOut } from "../login/actions";
-import { Avatar } from "./avatar";
 import { ThemeMenuRow } from "./theme-select";
 
 // Останній відомий користувач цієї вкладки. Сторінки завантаження (loading.tsx) не мають даних, але пошта й роль
@@ -24,7 +23,7 @@ import { ThemeMenuRow } from "./theme-select";
 let lastKnown: { email: string; role: string | null } | null = null;
 
 /**
- * Меню акаунта в хедері: аватар, email і роль — одна кнопка; у меню ще вибір «Theme» (email і роль видно й без відкриття — `user-email`,
+ * Меню акаунта в хедері: іконка акаунта (фото в продукті немає), email і роль — одна кнопка; у меню ще вибір «Theme» (email і роль видно й без відкриття — `user-email`,
  * `user-role`), у меню — повний email і «Sign out». Форма виходу живе поза спливаючим меню (воно монтується лише
  * відкритим), пункт меню лише надсилає її.
  */
@@ -44,10 +43,10 @@ export function UserMenu({ email, role }: { email: string | null; role: string |
           aria-label={shown ? `Account ${shown.email}` : "Account"}
           className={cn(
             buttonVariants({ variant: "ghost", size: "sm" }),
-            "max-w-72 gap-2 px-1.5 data-popup-open:bg-accent data-popup-open:text-accent-foreground",
+            "max-w-72 gap-2 px-2 data-popup-open:bg-accent data-popup-open:text-accent-foreground",
           )}
         >
-          <Avatar label={shown?.email ?? "?"} />
+          <CircleUser className="size-4 text-muted-foreground" aria-hidden="true" />
           {shown ? (
             <span className="hidden min-w-0 items-center gap-2 sm:flex">
               <span className="min-w-0 truncate font-normal text-muted-foreground" data-testid={live ? "user-email" : undefined}>

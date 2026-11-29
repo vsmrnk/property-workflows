@@ -12,7 +12,6 @@ import {
   ComboboxValue,
   createComboboxItems,
 } from "@/components/ui/combobox";
-import { Avatar } from "../../_components/avatar";
 
 /** Колега для вибору — лише email (AC-RUN-10, відповідь PM на #5). */
 export type AssigneeOption = { id: string; email: string };
@@ -51,22 +50,12 @@ export function AssigneeSelect({
   const [value, setValue] = useState<string>(ME);
 
   return (
-    <div className="w-full">
+    <div className="w-full pl-3">
       <input type="hidden" name={name} value={value === ME ? "" : value} />
       <Combobox items={items} value={value} onValueChange={(v) => setValue(typeof v === "string" ? v : ME)}>
-        <ComboboxTrigger id={id} aria-labelledby={`${labelId} ${id}`} className="w-full">
-          <span className="flex min-w-0 flex-1 items-center gap-2">
-            <ComboboxValue>
-              {(v: string | null) => {
-                const current = v ?? ME;
-                return (
-                  <>
-                    <Avatar label={labelOf(current)} me={current === ME} />
-                    <span className="min-w-0 flex-1 truncate">{labelOf(current)}</span>
-                  </>
-                );
-              }}
-            </ComboboxValue>
+        <ComboboxTrigger id={id} aria-labelledby={`${labelId} ${id}`} className="w-full pl-3">
+          <span className="min-w-0 flex-1 truncate">
+            <ComboboxValue>{(v: string | null) => labelOf(v ?? ME)}</ComboboxValue>
           </span>
         </ComboboxTrigger>
         <ComboboxContent align="end" aria-label="Choose an assignee">
@@ -75,7 +64,6 @@ export function AssigneeSelect({
           <ComboboxList>
             {(item: Item) => (
               <ComboboxItem key={item.value} value={item.value}>
-                <Avatar label={item.label} me={item.value === ME} />
                 <span className="min-w-0 truncate">{item.label}</span>
               </ComboboxItem>
             )}
