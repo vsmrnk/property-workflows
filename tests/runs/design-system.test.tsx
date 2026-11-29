@@ -110,6 +110,22 @@ describe("design system", () => {
     }
   });
 
+  // Вигляд сторінки рану (огляд дизайну, без AC): метадані — рядком під заголовком, а не картками; у хлібних крихтах
+  // у <ol> лише <li>; рядок задачі на телефоні перекомпоновується CSS, тож бейдж статусу в рядку не дублюється.
+  it("сторінка рану: метадані рядком під заголовком, крихти лише з <li>, один статус у рядку задачі", async () => {
+    runForPage = RUNS[0];
+    document.body.innerHTML = renderToStaticMarkup(await RunPage({ params: Promise.resolve({ id: RUNS[0].id }) } as never));
+    const meta = document.querySelector('[data-testid="run-template-version"]')?.parentElement?.textContent ?? "";
+    expect(meta).toContain("Tenant move-in");
+    expect(meta).toContain("Run manager manager-a@example.test");
+    expect(meta).toMatch(/Launched \d{1,2} \w{3} \d{4}/);
+    const crumbs = document.querySelector('nav[aria-label="Breadcrumb"] ol');
+    expect([...(crumbs?.children ?? [])].every((el) => el.tagName === "LI")).toBe(true);
+    for (const row of document.querySelectorAll('[data-testid="run-task"]')) {
+      expect(row.querySelectorAll('[data-testid="task-status"]')).toHaveLength(1);
+    }
+  });
+
   it("AC-DSYS-04: менеджер без ранів — «No runs yet. Launch a template to start one.» і «Launch a template», без таблиці", () => {
     const html = renderToStaticMarkup(<RunsEmpty />);
     expect(html).toContain("No runs yet. Launch a template to start one.");

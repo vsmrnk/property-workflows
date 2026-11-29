@@ -8,7 +8,7 @@ import { Card } from "../../_components/ui";
  * Клітинки ті самі (без дублювання), змінюється лише відображення.
  */
 export const TASK_ROW = "max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:px-5 max-sm:py-3";
-export const TASK_NAME_CELL = "whitespace-normal break-words pl-5 max-sm:basis-full max-sm:p-0";
+export const TASK_NAME_CELL = "whitespace-normal break-words pl-5 max-sm:min-w-0 max-sm:basis-full max-sm:p-0";
 export const TASK_STATUS_CELL = "max-sm:p-0";
 export const TASK_ACTION_CELL = "overflow-visible pr-5 text-right max-sm:ml-auto max-sm:p-0";
 
