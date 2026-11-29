@@ -21,7 +21,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ArrowRight, CircleAlert, CircleCheck, Ellipsis, GripVertical, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, CircleAlert, CircleCheck, CornerDownLeft, Ellipsis, GripVertical, Plus, Trash2 } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -220,7 +220,7 @@ export function Editor({ templateId, name, sections, tasks }: { templateId: stri
   return (
     <KeepContext value={keep}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2 max-sm:basis-full">
           <span className="shrink-0 text-sm text-muted-foreground">Template name</span>
           <InlineName
             key={name}
@@ -429,7 +429,7 @@ function SectionBlock({
                   aria-label={`Section ${index + 1}: ${section.name}`}
                   onKeyDown={moveKeys}
                   aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-                  className="flex items-center gap-2 rounded-t-card border-b border-border py-3 pr-5 pl-2 outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset"
+                  className="flex items-center gap-2 rounded-t-card border-b border-border py-3 pr-3 pl-2 outline-none sm:pr-5 focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-inset"
                 >
                   <DragHandle label={`Reorder section “${section.name}”`} {...handle} />
                   <span className="shrink-0 text-sm text-muted-foreground tabular-nums">Section {index + 1}</span>
@@ -451,11 +451,13 @@ function SectionBlock({
 
             {tasks.length ? (
               <div role="table" aria-label={`Tasks of ${section.name}`}>
-                <div role="row" className={cn(TASK_GRID, "border-b border-border py-2 pr-5 pl-2 text-sm font-medium")}>
+                <div role="row" className={cn(TASK_GRID, "border-b border-border py-2 pr-3 pl-2 text-sm font-medium sm:pr-5")}>
                   <span role="columnheader">
                     <span className="sr-only">Reorder</span>
                   </span>
-                  <span role="columnheader">#</span>
+                  <span role="columnheader" className={NUMBER_COL}>
+                    #
+                  </span>
                   <span role="columnheader">Task</span>
                   <span role="columnheader" className="text-center">
                     Required
@@ -504,19 +506,23 @@ function SectionBlock({
   );
 }
 
-const TASK_GRID = "grid grid-cols-[2rem_1.5rem_minmax(0,1fr)_5rem_6rem] items-center gap-2";
+// На телефоні без колонки «#» (порядок видно й так) і з вужчими службовими колонками (кнопка «Add task» — лише
+// іконка), щоб назва задачі лишалась читабельною.
+const TASK_GRID =
+  "grid grid-cols-[1.75rem_minmax(0,1fr)_4rem_2rem] items-center gap-1.5 sm:grid-cols-[2rem_1.5rem_minmax(0,1fr)_5rem_6rem] sm:gap-2";
+const NUMBER_COL = "max-sm:hidden";
 
 /** Копія рядка задачі, що їде за курсором під час перетягування (лише вигляд, без дій). */
 function TaskGhost({ task }: { task: Task }) {
   return (
     <div
       aria-hidden="true"
-      className={cn(TASK_GRID, "cursor-grabbing rounded-md bg-popover py-1.5 pr-5 pl-2 shadow-float ring-1 ring-input")}
+      className={cn(TASK_GRID, "cursor-grabbing rounded-md bg-popover py-1.5 pr-3 pl-2 shadow-float ring-1 ring-input sm:pr-5")}
     >
       <span className="grid size-7 place-items-center text-foreground">
         <GripVertical className="size-4" />
       </span>
-      <span />
+      <span className={NUMBER_COL} />
       <span className="truncate text-sm leading-8">{task.name}</span>
       <span className="flex items-center justify-center">
         <Checkbox checked={task.required} tabIndex={-1} />
@@ -594,11 +600,11 @@ function TaskRow({
           className="px-5 py-2"
         >
           {(ask) => (
-            <div className={cn(TASK_GRID, "py-1.5 pr-5 pl-2")}>
+            <div className={cn(TASK_GRID, "py-1.5 pr-3 pl-2 sm:pr-5")}>
               <span role="cell">
                 <DragHandle label={`Reorder task “${task.name}”`} {...handle} />
               </span>
-              <span role="cell" className="text-sm text-muted-foreground tabular-nums">
+              <span role="cell" className={cn(NUMBER_COL, "text-sm text-muted-foreground tabular-nums")}>
                 {index + 1}
               </span>
               <span role="cell" className="min-w-0">
@@ -770,10 +776,11 @@ function RemoveButton({ subject, onClick }: { subject: string; onClick: () => vo
       size="sm"
       data-remove
       onClick={onClick}
-      className="shrink-0 text-muted-foreground hover:text-destructive"
+      className="shrink-0 text-muted-foreground hover:text-destructive max-sm:size-8 max-sm:px-0"
     >
       <Trash2 aria-hidden />
-      Remove<span className="sr-only"> {subject}</span>
+      <span className="max-sm:sr-only">Remove</span>
+      <span className="sr-only"> {subject}</span>
     </Button>
   );
 }
@@ -949,17 +956,22 @@ function AddRow({
       variant="secondary"
       size="sm"
       disabled={!ready}
-      className={cn("transition-opacity", name.trim() === "" && "invisible opacity-0")}
+      className={cn(
+        "transition-opacity",
+        withRequired && "max-sm:size-8 max-sm:px-0",
+        name.trim() === "" && "invisible opacity-0",
+      )}
     >
-      {pending ? "Adding…" : button}
+      {withRequired ? <CornerDownLeft className="sm:hidden" aria-hidden /> : null}
+      <span className={cn(withRequired && "max-sm:sr-only")}>{pending ? "Adding…" : button}</span>
     </Button>
   );
 
   if (withRequired) {
     return (
-      <form onSubmit={submit} className={cn(TASK_GRID, "py-1.5 pr-5 pl-2", className)}>
-        <span />
-        <Plus className="size-4 text-muted-foreground" aria-hidden />
+      <form onSubmit={submit} className={cn(TASK_GRID, "py-1.5 pr-3 pl-2 sm:pr-5", className)}>
+        <span className={NUMBER_COL} />
+        <Plus className="size-4 text-muted-foreground max-sm:justify-self-center" aria-hidden />
         <div className="-ml-2 min-w-0">{field}</div>
         <span className="flex justify-center">
           <Checkbox checked={required} onCheckedChange={setRequired} aria-label="Required" />

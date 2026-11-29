@@ -46,6 +46,11 @@ export function AppShell({
   children: ReactNode;
   busy?: boolean;
 }) {
+  // Крихта «назад» на телефоні — найближча попередня з посиланням: у редакторі й версіях батьківська крихта
+  // (назва шаблону) без посилання, і без цього з них не було шляху назад.
+  const before = crumbs.slice(0, -1);
+  const linked = before.findLastIndex((c) => c.href);
+  const back = crumbs.length === 1 ? 0 : linked >= 0 ? linked : crumbs.length - 2;
   return (
     <div className="flex min-h-svh">
       <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar md:flex">
@@ -68,7 +73,7 @@ export function AppShell({
                     ланцюжок поруч із меню акаунта обрізався до кількох літер. */}
                 {crumbs.map((c, i) => {
                   const last = i === crumbs.length - 1;
-                  const parent = i === crumbs.length - 2 || crumbs.length === 1;
+                  const parent = i === back;
                   return (
                     <li
                       key={`${c.label}-${i}`}
