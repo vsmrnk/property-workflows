@@ -43,7 +43,7 @@
 | 13:33:39 | Vercel почав нову збірку staging: **той самий коміт `652024a`** (статус `pending`) | статус Vercel на коміті `652024a` (у стенограмі: `gh api …/statuses`) |
 | 13:34:37 | Деплой зі хибним ключем **готовий і живий** (статус `success`) — початок впливу | той самий статус Vercel |
 | 13:34:48 | **Сигнал:** smoke staging **червоний**: `/api/health` → 503 `{"db":"down","reason":"invalid-api-key"}`, той самий `sha` і `supabaseRef` | прогін [46150303672](https://github.com/vsmrnk/property-workflows/actions/runs/46150303672) |
-| 13:34:48 | **Алерт** у групі Telegram команди (крок «Алерт людині в Telegram») | той самий прогін; знімок без токена й chat id — у розробника |
+| 13:34:48 | **Алерт** у групі Telegram команди (крок «Алерт людині в Telegram») | той самий прогін; [знімок алерту](../ops/telegram-alert-drill-staging.png) (без токена й chat id) |
 | 13:34:39–13:34:51 | Smoke **проду** зелений (інша база `rkbvonf…`) | прогін [46150301327](https://github.com/vsmrnk/property-workflows/actions/runs/46150301327) |
 | 13:44:45 | Почали розбір: агент у профілі `.claude/settings.incident.json`, режим `plan` | [стенограма](2026-11-28-staging-invalid-api-key-rca.md) |
 | 13:48:09 | Агент видав таймлайн, причину з доказами й план; людина прийняла гіпотезу H1 (змінено значення у Vercel) | стенограма, кінець |
