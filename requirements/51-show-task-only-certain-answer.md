@@ -1,4 +1,4 @@
-> Джерело: https://github.com/solomchaak/property-workflows-spec/issues/51 · оновлено 2026-11-10T08:57:00Z
+> Джерело: https://github.com/solomchaak/property-workflows-spec/issues/51 · оновлено 2026-11-27T22:41:04Z
 
 # Requirement: Show a task only for a certain answer
 
@@ -51,4 +51,6 @@ Every run shows the same tasks, so a manager skips the tasks that do not apply. 
 ### Журнал змін
 
 - 2026-11-10 — created
+- 2026-11-27 — renamed to a draft and the label requirement removed: the slices of the course (runs, templates, vendor, AI document parsing) do not include it, so it is not planned and nobody builds it
+- 2026-11-28 — returned to a requirement: the title and the label requirement restored (the draft rename of 2026-11-27 undone), because a developer has built it; an optional slice
 
